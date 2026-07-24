@@ -1,0 +1,61 @@
+{
+  "$schema": "./_schema.json",
+  "slug": "example-brand",
+  "name": "/graphics",
+  "tagline": "Pick a style",
+  "colors": {
+    "background": "#f6efe8",
+    "surface": "#ffffff",
+    "text": "#1f1b16",
+    "muted": "#6b635b",
+    "border": "rgba(0,0,0,0.08)",
+    "header_bg": "#b7704e",
+    "background_label": "cream parchment",
+
+    "card_a": "#d6612e",
+    "card_a_soft": "#fae0cd",
+    "card_a_label": "terracotta",
+
+    "card_b": "#6a9034",
+    "card_b_soft": "#e1eccb",
+    "card_b_label": "sage green",
+
+    "card_c": "#2f78ad",
+    "card_c_soft": "#d3e3f0",
+    "card_c_label": "steel blue",
+
+    "card_d": "#d49415",
+    "card_d_soft": "#f6e7bf",
+    "card_d_label": "amber",
+
+    "card_e": "#964078",
+    "card_e_soft": "#ecd9e4",
+    "card_e_label": "mauve",
+
+    "card_f": "#1f8a93",
+    "card_f_soft": "#cee7e9",
+    "card_f_label": "teal",
+
+    "card_g": "#4a6585",
+    "card_g_soft": "#d8dee7",
+    "card_g_label": "slate",
+
+    "card_h": "#d9483a",
+    "card_h_soft": "#fad3cf",
+    "card_h_label": "coral"
+  },
+  "typography": {
+    "heading": "Inter",
+    "body": "Inter",
+    "mono": "JetBrains Mono",
+    "google_fonts_url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap"
+  },
+  "uploads": {
+    "logo": "",
+    "reference_html": "",
+    "reference_text": ""
+  },
+  "anti_style": "NOT watercolor, NOT painterly, NOT photoreal, NOT pastel, NOT muted",
+  "examples_generated": true,
+  "examples_dir": "~/.claude/skills/graphics/examples"
+}

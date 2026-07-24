@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://claude-code/skills/graphics/brands/_schema.json",
+  "title": "Graphics Brand Profile",
+  "description": "A brand profile for the multi-tenant /graphics skill. One profile per file at brands/<slug>.json. Consumed by lib/render-picker.py and lib/render-prompts.py to produce a brand-specific version of the canonical 8-style picker.",
+  "type": "object",
+  "required": ["slug", "name", "colors", "typography", "anti_style"],
+  "additionalProperties": false,
+  "properties": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Lowercase-hyphenated identifier. Used as the filename and the per-brand output folder name."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Display name shown as the picker wordmark in the header (replaces '/graphics')."
+    },
+    "tagline": {
+      "type": "string",
+      "default": "",
+      "description": "One-line subhead. Optional; used in some prompt adaptations."
+    },
+    "colors": {
+      "type": "object",
+      "description": "All colors are hex strings (e.g. '#d18358'). Each per-card color also carries a soft-tint companion and a label used for prompt-template name swapping.",
+      "required": [
+        "background", "surface", "text", "muted", "border", "header_bg",
+        "card_a", "card_a_soft", "card_a_label",
+        "card_b", "card_b_soft", "card_b_label",
+        "card_c", "card_c_soft", "card_c_label",
+        "card_d", "card_d_soft", "card_d_label",
+        "card_e", "card_e_soft", "card_e_label",
+        "card_f", "card_f_soft", "card_f_label",
+        "card_g", "card_g_soft", "card_g_label",
+        "card_h", "card_h_soft", "card_h_label",
+        "background_label"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "background":       { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "surface":          { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "text":             { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "muted":            { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "border":           { "type": "string", "description": "rgba() or hex; the canonical default is rgba(0,0,0,0.08)." },
+        "header_bg":        { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "Header strip background. the user uses --accent-dark = #b7704e." },
+        "background_label": { "type": "string", "description": "Plain-English name of the background color used in prompt swaps (e.g. 'cream parchment')." },
+
+        "card_a":       { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "card_a_soft":  { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "card_a_label": { "type": "string" },
+        "card_b":       { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "card_b_soft":  { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "card_b_label": { "type": "string" },
+        "card_c":       { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "card_c_soft":  { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "card_c_label": { "type": "string" },
+        "card_d":       { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "card_d_soft":  { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "card_d_label": { "type": "string" },
+        "card_e":       { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "card_e_soft":  { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "card_e_label": { "type": "string" },
+        "card_f":       { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "card_f_soft":  { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "card_f_label": { "type": "string" },
+        "card_g":       { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "card_g_soft":  { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "card_g_label": { "type": "string" },
+        "card_h":       { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "card_h_soft":  { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "card_h_label": { "type": "string" }
+      }
+    },
+    "typography": {
+      "type": "object",
+      "required": ["heading", "body", "mono", "google_fonts_url"],
+      "additionalProperties": false,
+      "properties": {
+        "heading":          { "type": "string", "description": "Heading font family (e.g. 'Inter')." },
+        "body":             { "type": "string", "description": "Body font family." },
+        "mono":             { "type": "string", "description": "Monospace font family used for prompt-text and meta strings." },
+        "google_fonts_url": { "type": "string", "description": "Google Fonts @import URL injected into the picker. Empty string if all fonts are system fonts." }
+      }
+    },
+    "uploads": {
+      "type": "object",
+      "description": "Optional reference uploads, stored as base64 data URLs or file paths.",
+      "additionalProperties": false,
+      "properties": {
+        "logo":           { "type": "string", "description": "Brand logo (base64 data URL or absolute path). Optional." },
+        "reference_html": { "type": "string", "description": "Brand HTML page used to seed colors/fonts. Optional." },
+        "reference_text": { "type": "string", "description": "Plain-text description of the brand voice. Optional." }
+      }
+    },
+    "anti_style": {
+      "type": "string",
+      "description": "Comma-separated list of negative-prompt phrases (e.g. 'NOT watercolor, NOT painterly, NOT photoreal'). Appended to every B-H prompt."
+    },
+    "examples_generated": {
+      "type": "boolean",
+      "default": false,
+      "description": "True once the 8 brand example PNGs have been generated and web-optimized."
+    },
+    "examples_dir": {
+      "type": "string",
+      "description": "Absolute or relative path to the directory holding <X>-example-web.webp files for this brand. May be relative to the brand profile JSON."
+    }
+  }
+}

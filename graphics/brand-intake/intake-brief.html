@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/graphics — Brand Intake (multi-tenant)</title>
+<style>
+  :root {
+    --bg:#f6efe8; --surface:#fff; --text:#1f1b16; --muted:#6b635b;
+    --accent:#d18358; --accent-dark:#b7704e; --accent-soft:#fdf2ea;
+    --sage-soft:#f1f4e4; --sky-soft:#e5eef5; --sky:#5a8db5;
+    --border:rgba(0,0,0,0.08);
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; padding:10px 12px 90px;
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.45;
+  }
+  .wrap { max-width:1180px; margin:0 auto; }
+  header {
+    background:var(--accent-dark); color:#fff; padding:8px 14px;
+    border-radius:6px; margin-bottom:12px;
+    display:flex; justify-content:space-between; align-items:baseline;
+    gap:12px; flex-wrap:wrap;
+  }
+  header h1 { margin:0; font-size:0.98rem; font-weight:600; }
+  header .sub { font-size:0.78rem; opacity:0.85; }
+  .intro {
+    background:var(--surface); border:1px solid var(--border); border-radius:8px;
+    padding:10px 14px; margin-bottom:12px; font-size:0.82rem; color:var(--muted);
+  }
+  .intro strong { color:var(--text); }
+  section.card {
+    background:var(--surface); border:1px solid var(--border); border-radius:8px;
+    padding:12px 14px; margin-bottom:12px;
+    border-left:5px solid var(--accent);
+  }
+  section.card h2 {
+    margin:0 0 8px; font-size:0.94rem; font-weight:800;
+    color:var(--accent-dark); letter-spacing:-0.01em;
+  }
+  section.card .hint {
+    font-size:0.72rem; color:var(--muted); margin:0 0 10px;
+  }
+  label.row {
+    display:flex; flex-direction:column; gap:4px; margin-bottom:10px;
+    font-size:0.78rem; font-weight:600;
+  }
+  label.row .lbl-meta {
+    font-weight:400; color:var(--muted); font-size:0.7rem;
+  }
+  input[type="text"], textarea, input[type="file"] {
+    width:100%; padding:7px 9px; border:1px solid var(--border);
+    border-radius:5px; font-family:'Inter',sans-serif; font-size:0.82rem;
+    background:#fafaf7; color:var(--text);
+  }
+  input[type="text"]:focus, textarea:focus { outline:2px solid var(--accent); outline-offset:-1px; }
+  textarea { min-height:60px; resize:vertical; }
+
+  /* Color picker grid */
+  .color-grid {
+    display:grid; grid-template-columns:repeat(4, 1fr); gap:10px;
+  }
+  @media (max-width:980px) { .color-grid { grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:560px) { .color-grid { grid-template-columns:1fr; } }
+  .color-cell {
+    background:#fafaf7; border:1px solid var(--border); border-radius:6px;
+    padding:8px 10px; display:flex; flex-direction:column; gap:5px;
+  }
+  .color-cell .lbl {
+    font-size:0.68rem; letter-spacing:0.05em; text-transform:uppercase;
+    color:var(--muted); font-weight:700;
+  }
+  .color-cell .pair { display:flex; gap:6px; align-items:center; }
+  .color-cell input[type="color"] {
+    width:40px; height:30px; border:1px solid var(--border); border-radius:4px;
+    background:transparent; cursor:pointer; padding:0;
+  }
+  .color-cell input[type="text"].hex {
+    flex:1; font-family:'JetBrains Mono',ui-monospace,monospace; font-size:0.74rem;
+    padding:5px 6px;
+  }
+  .color-cell .soft-row { display:flex; gap:6px; align-items:center; font-size:0.66rem; color:var(--muted); }
+  .color-cell .soft-row input[type="color"] { width:28px; height:22px; }
+  .color-cell .soft-row input[type="text"] { flex:1; font-family:'JetBrains Mono',ui-monospace,monospace; font-size:0.7rem; padding:3px 5px; }
+  .color-cell .name-input { font-family:'Inter',sans-serif; font-size:0.74rem; padding:4px 6px; }
+
+  .meta-color-grid {
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-top:10px;
+  }
+  @media (max-width:560px) { .meta-color-grid { grid-template-columns:1fr; } }
+
+  .auto-fill {
+    background:var(--sage-soft); border:1px dashed #6a9034; color:#3d5520;
+    padding:6px 10px; border-radius:4px; font-size:0.72rem;
+    cursor:not-allowed; user-select:none;
+    display:inline-block; margin-top:6px;
+  }
+
+  /* Drop zones */
+  .drop-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; }
+  @media (max-width:780px) { .drop-grid { grid-template-columns:1fr; } }
+  .drop-zone {
+    background:#fafaf7; border:2px dashed var(--border); border-radius:6px;
+    padding:12px 10px; text-align:center;
+  }
+  .drop-zone .dz-title { font-size:0.78rem; font-weight:700; margin-bottom:4px; }
+  .drop-zone .dz-hint { font-size:0.68rem; color:var(--muted); margin-bottom:8px; line-height:1.35; }
+  .drop-zone .dz-status { font-size:0.7rem; color:var(--accent-dark); margin-top:6px; min-height:14px; }
+
+  /* Actions tab — same family as example-brief.html */
+  .actions-tab {
+    position:fixed; bottom:14px; right:14px; background:var(--accent-dark); color:#fff;
+    padding:8px 14px; border-radius:18px; font-size:0.82rem; font-weight:600;
+    box-shadow:0 3px 10px rgba(0,0,0,0.22); cursor:pointer; user-select:none;
+    z-index:50; font-family:inherit;
+  }
+  .actions-tab:hover { background:var(--accent); }
+  .actions-bar {
+    position:fixed; bottom:14px; left:50%; transform:translateX(-50%);
+    background:var(--accent-dark); color:#fff; padding:10px 14px; border-radius:12px;
+    box-shadow:0 4px 14px rgba(0,0,0,0.22); display:flex; align-items:center;
+    gap:8px; flex-wrap:wrap; max-width:96%; z-index:50;
+  }
+  .actions-bar button.act-primary {
+    background:#fff; color:var(--accent-dark); border:none;
+    padding:8px 14px; border-radius:6px; font-size:0.86rem; font-weight:700;
+    cursor:pointer; font-family:inherit;
+  }
+  .actions-bar button.act-secondary {
+    background:rgba(255,255,255,0.15); color:#fff; border:1px solid rgba(255,255,255,0.4);
+    padding:8px 14px; border-radius:6px; font-size:0.86rem; font-weight:600;
+    cursor:pointer; font-family:inherit;
+  }
+  .actions-bar button.act-min {
+    background:transparent; color:#fff; border:none; font-size:1rem; cursor:pointer; padding:4px 8px;
+  }
+  .act-status { font-size:0.78rem; opacity:0.9; min-width:80px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>/graphics — Brand Intake</h1>
+  <div class="sub">Multi-tenant: drop in your brand, get your own picker</div>
+</header>
+
+<div class="intro">
+  Fill out the five short sections below. Hit <strong>Submit</strong> at the bottom and the JSON
+  goes to your clipboard — paste it back to your agent and they will render your version of the
+  canonical 8-style picker (Style A through H) with your colors and fonts.
+</div>
+
+<!-- ===== Section A — Identity ===== -->
+<section class="card">
+  <h2>A — Identity</h2>
+  <p class="hint">Display name shown in the picker header. Slug becomes the file/folder name.</p>
+
+  <label class="row">Brand name <span class="lbl-meta">(required)</span>
+    <input type="text" id="f_name" placeholder="e.g. Example Brand, Acme Co.">
+  </label>
+  <label class="row">Slug <span class="lbl-meta">lowercase, hyphenated — auto-suggested from name</span>
+    <input type="text" id="f_slug" placeholder="auto-filled-from-name">
+  </label>
+  <label class="row">Tagline <span class="lbl-meta">one line, optional</span>
+    <input type="text" id="f_tagline" placeholder="e.g. Pick a style">
+  </label>
+</section>
+
+<!-- ===== Section B — Colors ===== -->
+<section class="card" style="border-left-color:#6a9034">
+  <h2 style="color:#3d5520">B — Colors</h2>
+  <p class="hint">
+    Eight per-card brand colors below — each one drives the left-edge accent of one of the eight
+    style cards. The soft tint is auto-derived from the main hex but is editable.
+    <span class="auto-fill" title="Coming soon — placeholder">Auto-fill from upload (coming soon)</span>
+  </p>
+
+  <div class="color-grid" id="cardColorGrid">
+    <!-- Cards A–H injected by JS so soft-tints stay synced -->
+  </div>
+
+  <h3 style="margin:14px 0 6px; font-size:0.82rem; color:var(--accent-dark);">Foundation colors</h3>
+  <div class="meta-color-grid">
+    <div class="color-cell">
+      <span class="lbl">Background</span>
+      <div class="pair">
+        <input type="color" id="c_background" value="#f6efe8">
+        <input type="text" class="hex" id="c_background_hex" value="#f6efe8">
+      </div>
+      <input type="text" class="name-input" id="c_background_label" value="cream parchment" placeholder="plain-English name (e.g. cream parchment)">
+    </div>
+    <div class="color-cell">
+      <span class="lbl">Surface (cards)</span>
+      <div class="pair">
+        <input type="color" id="c_surface" value="#ffffff">
+        <input type="text" class="hex" id="c_surface_hex" value="#ffffff">
+      </div>
+    </div>
+    <div class="color-cell">
+      <span class="lbl">Text</span>
+      <div class="pair">
+        <input type="color" id="c_text" value="#1f1b16">
+        <input type="text" class="hex" id="c_text_hex" value="#1f1b16">
+      </div>
+    </div>
+    <div class="color-cell">
+      <span class="lbl">Muted text</span>
+      <div class="pair">
+        <input type="color" id="c_muted" value="#6b635b">
+        <input type="text" class="hex" id="c_muted_hex" value="#6b635b">
+      </div>
+    </div>
+    <div class="color-cell">
+      <span class="lbl">Header strip</span>
+      <div class="pair">
+        <input type="color" id="c_header_bg" value="#b7704e">
+        <input type="text" class="hex" id="c_header_bg_hex" value="#b7704e">
+      </div>
+    </div>
+    <div class="color-cell">
+      <span class="lbl">Border (rgba ok)</span>
+      <div class="pair">
+        <input type="text" class="hex" id="c_border_hex" value="rgba(0,0,0,0.08)" style="font-size:0.7rem;">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Section C — Typography ===== -->
+<section class="card" style="border-left-color:#2f78ad">
+  <h2 style="color:#1d4f74">C — Typography</h2>
+  <p class="hint">
+    Google Font names work directly. System font stacks (e.g. <code>-apple-system</code>) also work
+    — leave the Google Fonts URL blank if you do not need any web fonts.
+  </p>
+  <label class="row">Heading font
+    <input type="text" id="f_heading" value="Inter" placeholder="Google Font name or system font">
+  </label>
+  <label class="row">Body font
+    <input type="text" id="f_body" value="Inter" placeholder="Google Font name or system font">
+  </label>
+  <label class="row">Mono font <span class="lbl-meta">used for prompt code blocks and meta strings</span>
+    <input type="text" id="f_mono" value="JetBrains Mono" placeholder="Google Font name or system font">
+  </label>
+  <label class="row">Google Fonts URL <span class="lbl-meta">@import URL — paste from Google Fonts → "Get embed code"</span>
+    <input type="text" id="f_google_url"
+      value="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap"
+      placeholder="https://fonts.googleapis.com/css2?family=...">
+  </label>
+</section>
+
+<!-- ===== Section D — Optional uploads ===== -->
+<section class="card" style="border-left-color:#964078">
+  <h2 style="color:#5e2649">D — Optional uploads</h2>
+  <p class="hint">
+    All three are optional. Files are stored as base64 data URLs inside the submitted JSON
+    so the agent can read them without separate upload steps.
+  </p>
+  <div class="drop-grid">
+    <div class="drop-zone">
+      <div class="dz-title">Logo / brand image</div>
+      <div class="dz-hint">PNG / JPG / SVG. Used to seed default colors via auto-extraction.</div>
+      <input type="file" id="f_logo" accept="image/*">
+      <div class="dz-status" id="status_logo"></div>
+    </div>
+    <div class="drop-zone">
+      <div class="dz-title">Reference HTML page</div>
+      <div class="dz-hint">.html file. Used to seed both colors and font choices.</div>
+      <input type="file" id="f_html" accept=".html,text/html">
+      <div class="dz-status" id="status_html"></div>
+    </div>
+    <div class="drop-zone">
+      <div class="dz-title">Brand voice description</div>
+      <div class="dz-hint">.txt or .md. Plain-text description of the brand voice for the AI.</div>
+      <input type="file" id="f_text" accept=".txt,.md,text/plain,text/markdown">
+      <div class="dz-status" id="status_text"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Section E — Anti-style ===== -->
+<section class="card" style="border-left-color:#d49415">
+  <h2 style="color:#7a5b10">E — Anti-style</h2>
+  <p class="hint">
+    Negative-prompt phrases. Comma-separated. Appended to every B–H prompt template so the
+    image model knows what to avoid.
+  </p>
+  <label class="row">Anti-style list
+    <textarea id="f_anti">NOT photoreal, NOT painterly, NOT pastel, NOT muted, NOT neon, NOT cluttered</textarea>
+  </label>
+</section>
+
+<!-- ===== Actions tab + bar (same pattern as example-brief.html) ===== -->
+<div class="actions-tab" id="actionsTab" onclick="toggleActions(true)" role="button" aria-label="Open actions" tabindex="0">⚡ Actions ↑</div>
+<div class="actions-bar" id="actionsBar" hidden>
+  <button class="act-primary" onclick="copyAnswers()">Copy My Answers</button>
+  <button class="act-primary" onclick="submitAnswers()">Submit</button>
+  <button class="act-secondary" onclick="clearAll()">Clear All</button>
+  <span id="copyStatus" class="act-status"></span>
+  <button class="act-min" onclick="toggleActions(false)" aria-label="Minimize">▼</button>
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+// ---- Defaults — the canonical values to pre-fill so a fresh visitor sees a working brand. ----
+const CARD_DEFAULTS = [
+  { letter:"A", name:"terracotta", c:"#d6612e", soft:"#fae0cd" },
+  { letter:"B", name:"sage green", c:"#6a9034", soft:"#e1eccb" },
+  { letter:"C", name:"steel blue", c:"#2f78ad", soft:"#d3e3f0" },
+  { letter:"D", name:"amber",      c:"#d49415", soft:"#f6e7bf" },
+  { letter:"E", name:"mauve",      c:"#964078", soft:"#ecd9e4" },
+  { letter:"F", name:"teal",       c:"#1f8a93", soft:"#cee7e9" },
+  { letter:"G", name:"slate",      c:"#4a6585", soft:"#d8dee7" },
+  { letter:"H", name:"coral",      c:"#d9483a", soft:"#fad3cf" },
+];
+
+// ---- Build the 8-card color grid ----
+function buildColorGrid() {
+  const grid = document.getElementById("cardColorGrid");
+  grid.innerHTML = "";
+  CARD_DEFAULTS.forEach(card => {
+    const cell = document.createElement("div");
+    cell.className = "color-cell";
+    cell.innerHTML = `
+      <span class="lbl">Card ${card.letter}</span>
+      <div class="pair">
+        <input type="color" id="c_card_${card.letter}" value="${card.c}">
+        <input type="text" class="hex" id="c_card_${card.letter}_hex" value="${card.c}">
+      </div>
+      <div class="soft-row">
+        <span style="min-width:32px;">soft</span>
+        <input type="color" id="c_card_${card.letter}_soft" value="${card.soft}">
+        <input type="text" id="c_card_${card.letter}_soft_hex" value="${card.soft}">
+      </div>
+      <input type="text" class="name-input" id="c_card_${card.letter}_label" value="${card.name}" placeholder="plain-English name">
+    `;
+    grid.appendChild(cell);
+  });
+
+  // Wire up hex<->color sync + auto-derive soft tint when main color changes
+  CARD_DEFAULTS.forEach(card => {
+    const L = card.letter;
+    const main = document.getElementById(`c_card_${L}`);
+    const mainHex = document.getElementById(`c_card_${L}_hex`);
+    const soft = document.getElementById(`c_card_${L}_soft`);
+    const softHex = document.getElementById(`c_card_${L}_soft_hex`);
+    main.addEventListener("input", () => {
+      mainHex.value = main.value;
+      // Auto-derive soft tint as 18% main + 82% cream parchment
+      const derived = mixWith(main.value, document.getElementById("c_background").value, 0.18);
+      soft.value = derived;
+      softHex.value = derived;
+    });
+    mainHex.addEventListener("change", () => {
+      if (/^#[0-9a-fA-F]{6}$/.test(mainHex.value)) {
+        main.value = mainHex.value.toLowerCase();
+        main.dispatchEvent(new Event("input"));
+      }
+    });
+    soft.addEventListener("input", () => softHex.value = soft.value);
+    softHex.addEventListener("change", () => {
+      if (/^#[0-9a-fA-F]{6}$/.test(softHex.value)) soft.value = softHex.value.toLowerCase();
+    });
+  });
+}
+
+// Color mix utility — alpha 0..1 = how much of color a stays in the mix
+function mixWith(aHex, bHex, alpha) {
+  const a = hexToRgb(aHex), b = hexToRgb(bHex);
+  if (!a || !b) return aHex;
+  const r = Math.round(a.r * alpha + b.r * (1 - alpha));
+  const g = Math.round(a.g * alpha + b.g * (1 - alpha));
+  const bl = Math.round(a.b * alpha + b.b * (1 - alpha));
+  return "#" + [r,g,bl].map(n => n.toString(16).padStart(2,"0")).join("");
+}
+function hexToRgb(hex) {
+  const m = /^#?([0-9a-fA-F]{6})$/.exec(hex);
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  return { r: (n>>16)&255, g: (n>>8)&255, b: n&255 };
+}
+
+// ---- Sync hex <-> color for foundation pickers ----
+function syncPair(colorId, hexId) {
+  const c = document.getElementById(colorId), h = document.getElementById(hexId);
+  if (!c || !h) return;
+  c.addEventListener("input", () => h.value = c.value);
+  h.addEventListener("change", () => {
+    if (/^#[0-9a-fA-F]{6}$/.test(h.value)) c.value = h.value.toLowerCase();
+  });
+}
+
+// ---- Slug auto-suggestion from name ----
+function setupSlugAutofill() {
+  const name = document.getElementById("f_name");
+  const slug = document.getElementById("f_slug");
+  let edited = false;
+  slug.addEventListener("input", () => { edited = true; });
+  name.addEventListener("input", () => {
+    if (edited) return;
+    slug.value = name.value
+      .toLowerCase().trim()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 40);
+  });
+}
+
+// ---- File uploads → base64 data URLs ----
+function setupFileUpload(fileId, statusId, key) {
+  const file = document.getElementById(fileId);
+  const status = document.getElementById(statusId);
+  file.addEventListener("change", () => {
+    const f = file.files[0];
+    if (!f) { status.textContent = ""; window["_upload_" + key] = ""; return; }
+    const reader = new FileReader();
+    reader.onload = e => {
+      window["_upload_" + key] = e.target.result;
+      status.textContent = `Loaded: ${f.name} (${Math.round(f.size/1024)} KB)`;
+    };
+    reader.onerror = () => { status.textContent = "Read error."; };
+    if (f.type.startsWith("image/")) reader.readAsDataURL(f);
+    else reader.readAsText(f);
+  });
+}
+
+// ---- Actions bar ----
+function toggleActions(open) {
+  document.getElementById("actionsTab").hidden = open;
+  document.getElementById("actionsBar").hidden = !open;
+}
+function setStatus(msg) {
+  const el = document.getElementById("copyStatus");
+  el.innerText = msg;
+  setTimeout(() => { el.innerText = ""; }, 2400);
+}
+
+// ---- Build the brand-profile JSON ----
+function getVal(id) { return (document.getElementById(id) || {}).value || ""; }
+function buildProfile() {
+  const cards = {};
+  CARD_DEFAULTS.forEach(c => {
+    const L = c.letter.toLowerCase();
+    cards[`card_${L}`]       = getVal(`c_card_${c.letter}_hex`);
+    cards[`card_${L}_soft`]  = getVal(`c_card_${c.letter}_soft_hex`);
+    cards[`card_${L}_label`] = getVal(`c_card_${c.letter}_label`);
+  });
+  return {
+    "$schema": "../brands/_schema.json",
+    slug:    getVal("f_slug"),
+    name:    getVal("f_name"),
+    tagline: getVal("f_tagline"),
+    colors: Object.assign({
+      background:       getVal("c_background_hex"),
+      surface:          getVal("c_surface_hex"),
+      text:             getVal("c_text_hex"),
+      muted:            getVal("c_muted_hex"),
+      border:           getVal("c_border_hex"),
+      header_bg:        getVal("c_header_bg_hex"),
+      background_label: getVal("c_background_label"),
+    }, cards),
+    typography: {
+      heading:           getVal("f_heading"),
+      body:              getVal("f_body"),
+      mono:              getVal("f_mono"),
+      google_fonts_url:  getVal("f_google_url"),
+    },
+    uploads: {
+      logo:           window._upload_logo || "",
+      reference_html: window._upload_html || "",
+      reference_text: window._upload_text || "",
+    },
+    anti_style: getVal("f_anti"),
+    examples_generated: false,
+    examples_dir: ""
+  };
+}
+
+function buildAnswerText() {
+  const profile = buildProfile();
+  return JSON.stringify(profile, null, 2);
+}
+
+function copyAnswers() {
+  navigator.clipboard.writeText(buildAnswerText())
+    .then(() => setStatus("Copied!"))
+    .catch(() => setStatus("Copy failed"));
+}
+function submitAnswers() {
+  const txt = buildAnswerText();
+  navigator.clipboard.writeText(txt)
+    .then(() => setStatus("Submitted — JSON copied, paste in chat"))
+    .catch(() => setStatus("Copy failed"));
+}
+function clearAll() {
+  if (!confirm("Clear every field and reset to defaults?")) return;
+  document.querySelectorAll("input[type=text], textarea").forEach(i => i.value = i.defaultValue);
+  document.querySelectorAll("input[type=file]").forEach(i => i.value = "");
+  document.querySelectorAll(".dz-status").forEach(s => s.textContent = "");
+  ["logo","html","text"].forEach(k => window["_upload_" + k] = "");
+  buildColorGrid();
+  setStatus("Cleared");
+}
+
+// ---- Init ----
+document.addEventListener("DOMContentLoaded", () => {
+  buildColorGrid();
+  ["c_background","c_surface","c_text","c_muted","c_header_bg"].forEach(id => syncPair(id, id + "_hex"));
+  setupSlugAutofill();
+  setupFileUpload("f_logo", "status_logo", "logo");
+  setupFileUpload("f_html", "status_html", "html");
+  setupFileUpload("f_text", "status_text", "text");
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,478 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>/graphics — Canonical Picker (image + prompt + pipeline)</title><style>
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap");
+
+  :root { --bg:#f6efe8; --surface:#ffffff; --text:#1f1b16; --muted:#6b635b; --accent:#d18358; --accent-dark:#b7704e; --accent-soft:#fdf2ea; --sage-soft:#f1f4e4; --kudos-soft:#fff4d6; --sky-soft:#e5eef5; --sky:#5a8db5; --border:rgba(0,0,0,0.08); }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:10px 12px 80px; font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif; background:var(--bg); color:var(--text); line-height:1.45; }
+  .wrap { max-width:1180px; margin:0 auto; }
+  header { background:var(--accent-dark); color:#fff; padding:6px 12px; border-radius:6px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:0.95rem; font-weight:600; }
+  header .sub { font-size:0.75rem; opacity:0.85; }
+  .grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; }
+  @media (max-width:980px) { .grid { grid-template-columns:repeat(2, 1fr); } }
+  @media (max-width:560px) { .grid { grid-template-columns:1fr; } }
+  .skill-card { background:var(--surface); border:1px solid var(--border); border-left:5px solid var(--c, var(--accent)); border-radius:8px; padding:10px 12px; display:flex; flex-direction:column; position:relative; }
+  .skill-head { margin-bottom:6px; padding-right:22px; }
+  .skill-head h3 { margin:0; font-size:1.02rem; font-weight:800; color:var(--c, var(--accent-dark)); line-height:1.2; letter-spacing:-0.005em; }
+  .fav-btn { position:absolute; top:6px; right:6px; background:none; border:none; cursor:pointer; font-size:0.95rem; line-height:1; padding:2px 4px; color:#cfc6bd; transition:color 0.15s, transform 0.1s; z-index:2; }
+  .fav-btn:hover { transform:scale(1.2); color:#a59b91; }
+  .fav-btn.on { color:var(--c, var(--accent)); }
+  .meta { font-size:0.66rem; color:var(--muted); font-family:'JetBrains Mono',ui-monospace,monospace; margin-top:3px; }
+  .decision-here { margin-top:auto; }
+  .image-wrap { margin:8px 0; border-radius:6px; overflow:hidden; background:#fafaf7; border:1px solid var(--border); cursor:zoom-in; position:relative; }
+  .image-wrap img { display:block; width:100%; height:auto; }
+  .image-wrap::after { content:"Click to enlarge"; position:absolute; bottom:6px; right:6px; background:rgba(0,0,0,0.55); color:#fff; font-size:0.66rem; padding:2px 6px; border-radius:3px; pointer-events:none; }
+  .lightbox { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:1000; align-items:center; justify-content:center; padding:24px; cursor:zoom-out; }
+  .lightbox.open { display:flex; }
+  .lightbox img { max-width:100%; max-height:100%; box-shadow:0 8px 28px rgba(0,0,0,0.5); border-radius:6px; }
+  .lightbox-close { position:absolute; top:14px; right:18px; color:#fff; font-size:1.6rem; background:none; border:none; cursor:pointer; }
+  .one-line { font-size:0.74rem; color:var(--muted); margin:4px 0 8px; line-height:1.35; }
+  .prompt-block { margin:8px 0; }
+  .prompt-block summary { cursor:pointer; font-size:0.7rem; font-weight:600; color:var(--sky); padding:4px 8px; background:var(--sky-soft); border-radius:4px; display:inline-block; user-select:none; }
+  .prompt-block summary:hover { background:#d4e3ee; }
+  .prompt-block[open] summary { margin-bottom:6px; }
+  .prompt-text { background:#fafaf7; border:1px solid var(--border); border-radius:4px; padding:8px 10px; font-family:'JetBrains Mono',ui-monospace,monospace; font-size:0.66rem; line-height:1.5; white-space:pre-wrap; max-height:240px; overflow-y:auto; color:#2a2520; margin:0; }
+  .prompt-meta { font-size:0.62rem; color:var(--muted); margin-top:2px; font-family:'JetBrains Mono',ui-monospace,monospace; }
+  .decision-here { margin-top:8px; padding-top:8px; border-top:1px dashed var(--border); }
+  .label-row { font-size:0.6rem; letter-spacing:0.06em; text-transform:uppercase; color:var(--c, var(--accent-dark)); font-weight:700; margin-bottom:5px; display:block; }
+  .options { display:flex; flex-direction:column; gap:4px; }
+  .options label { display:flex; align-items:flex-start; gap:6px; padding:5px 8px; border:1px solid var(--border); border-radius:4px; cursor:pointer; font-size:0.74rem; line-height:1.3; background:#fafaf7; }
+  .options label:hover { background:var(--c-soft, var(--accent-soft)); }
+  .options label:has(input:checked) { background:var(--c-soft, var(--accent-soft)); border-color:var(--c, var(--accent)); font-weight:600; }
+  .options input { margin:1px 0 0; flex-shrink:0; accent-color:var(--c, var(--accent-dark)); width:13px; height:13px; }
+  .opt-text { flex:1; }
+  .own-words { margin-top:6px; padding:6px 8px; background:var(--c-soft, var(--accent-soft)); border:1px dashed var(--c, var(--accent)); border-radius:4px; }
+  .own-words textarea { width:100%; min-height:36px; padding:4px 6px; border:1px solid var(--border); border-radius:3px; font-family:'Inter',-apple-system,sans-serif; font-size:0.74rem; line-height:1.35; background:var(--surface); color:var(--text); resize:vertical; }
+  .own-words .lbl { font-size:0.6rem; letter-spacing:0.06em; text-transform:uppercase; color:var(--accent-dark); font-weight:700; margin-bottom:3px; display:block; }
+  .copy-bar { position:sticky; bottom:16px; background:var(--accent-dark); color:#fff; padding:14px 18px; border-radius:12px; margin-top:24px; box-shadow:0 4px 14px rgba(0,0,0,0.18); display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .copy-bar button { background:#fff; color:var(--accent-dark); border:none; padding:10px 20px; border-radius:8px; font-size:0.92rem; font-weight:700; cursor:pointer; font-family:inherit; }
+<!--
+  AGENT NOTES (not rendered to the user):
+  Canonical /graphics picker. 8 styles. Style A = NotebookLM (only NotebookLM use).
+  Styles B–H = gpt-image-2 via Fal at 1024×1024. Each card shows the example image
+  and verbatim prompt that produced it. the user picks; agent reads prompt and adapts.
+  Pipeline: generate → safe-image integrity check → SHOW the user (gate) → upscale.sh
+  on approved only → web-optimize.sh → output to project folder.
+  Prompts at ~/.claude/skills/graphics/prompts/. Lib at ~/.claude/skills/graphics/lib/.
+  Dimensions at ~/.claude/skills/graphics/references/dimensions.md.
+-->
+  .size-row-wrap { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin-bottom:12px; }
+  .size-row-label { font-size:0.6rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); font-weight:700; margin-bottom:8px; display:block; }
+  .size-row { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; align-items:end; }
+  @media (max-width:980px) { .size-row { grid-template-columns:repeat(2, 1fr); } }
+  @media (max-width:560px) { .size-row { grid-template-columns:1fr; } }
+  .size-cell { display:flex; flex-direction:column; min-width:0; }
+  .size-cell img { display:block; width:100%; height:auto; border-radius:4px; border:1px solid var(--border); background:#fafaf7; }
+  .size-name { font-size:0.78rem; font-weight:800; color:var(--text); margin-top:6px; line-height:1.2; }
+  .size-dim { font-size:0.7rem; color:var(--accent-dark); font-family:'JetBrains Mono',ui-monospace,monospace; line-height:1.3; font-weight:700; }
+  .size-use { font-size:0.66rem; color:var(--muted); font-style:italic; line-height:1.3; margin-top:2px; }
+</style></head><body><div class="wrap"><header>
+  <h1>/graphics</h1>
+  <div class="sub">Pick a style</div>
+</header>
+<div class="size-row-wrap" aria-label="Dimension reference — Central Metaphor rendered at four common sizes">
+  <div class="size-row-label">Dimension reference — same prompt, four aspect ratios</div>
+  <div class="size-row">
+  <div class="size-cell">
+    <div class="size-name">Square 1:1</div>
+    <div class="size-dim">1080 × 1080</div>
+    <img src="~/.claude/skills/graphics/examples/sizes/B-1x1-web.webp" alt="Square 1:1 dimension reference" onclick="openLightbox(this.src)" style="cursor:zoom-in">
+    <div class="size-use">Instagram · Watchtower briefs</div>
+  </div>
+  <div class="size-cell">
+    <div class="size-name">Landscape 4:3</div>
+    <div class="size-dim">1080 × 810</div>
+    <img src="~/.claude/skills/graphics/examples/sizes/B-4x3-web.webp" alt="Landscape 4:3 dimension reference" onclick="openLightbox(this.src)" style="cursor:zoom-in">
+    <div class="size-use">Instagram landscape · Twitter inline</div>
+  </div>
+  <div class="size-cell">
+    <div class="size-name">Wide 16:9</div>
+    <div class="size-dim">1280 × 720</div>
+    <img src="~/.claude/skills/graphics/examples/sizes/B-16x9-web.webp" alt="Wide 16:9 dimension reference" onclick="openLightbox(this.src)" style="cursor:zoom-in">
+    <div class="size-use">YouTube · Skool banner</div>
+  </div>
+  <div class="size-cell">
+    <div class="size-name">Facebook cover</div>
+    <div class="size-dim">1640 × 624</div>
+    <img src="~/.claude/skills/graphics/examples/sizes/B-fb-cover-web.webp" alt="Facebook cover dimension reference" onclick="openLightbox(this.src)" style="cursor:zoom-in">
+    <div class="size-use">Facebook page header</div>
+  </div>
+  </div>
+</div>
+
+<div class="grid">
+<div class="skill-card" id="s-A" style="--c:#d6612e;--c-soft:#fae0cd">
+  <button class="fav-btn" onclick="toggleFav('A')" aria-label="Save image" title="Save">☆</button>
+  <div class="skill-head">
+    <h3>Style A — Classic NotebookLM Infographic</h3>
+    <div class="meta">2752×1536 · NotebookLM</div>
+  </div>
+  <div class="image-wrap"><img src="~/.claude/skills/graphics/examples/A-example-web.webp" alt="Style A — /graphics" /></div>
+  <div class="one-line">Auto-generated NotebookLM editorial. The ONE NotebookLM-bound style.</div>
+
+  <details class="prompt-block">
+    <summary>📋 Show the canonical prompt</summary>
+    <pre class="prompt-text">The /graphics skill — five capabilities, presented as five cards:
+
+CARD 1 — DECISION TREE: Eight curated styles, A through H. One question opens the picker.
+CARD 2 — ASK FIRST: Four short questions before any image generation. Type, reference, color/vibrancy, anti-style.
+CARD 3 — EXAMPLE BRIEF: Static picker that opens in your browser. Same examples every time.
+CARD 4 — SAFE PIPELINE: Byte-level integrity, project folder convention, iPhone gallery via iCloud.
+CARD 5 — CONSOLIDATED: Replaces ten older skills. One entry point. Recipes preserved verbatim.</pre>
+    <div class="prompt-meta">Source: <code>~/.claude/skills/graphics/prompts/A-prompt-template.md</code></div>
+  </details>
+
+  <div class="decision-here">
+    <div class="label-row">When you choose Style A</div>
+    <div class="options">
+      <label><input type="radio" name="d-A"><span class="opt-text">Use this style for current task</span></label>
+      <label><input type="radio" name="d-A"><span class="opt-text">Just looking — not selecting now</span></label>
+    </div>
+    <div class="own-words">
+      <label class="label-row" for="d-A_own">Notes / adaptations needed for current task</label>
+      <textarea id="d-A_own" name="d-A_own" placeholder="What to swap from the canonical prompt: title text, palette, subject, etc."></textarea>
+    </div>
+  </div>
+</div>
+
+<div class="skill-card" id="s-B" style="--c:#6a9034;--c-soft:#e1eccb">
+  <button class="fav-btn" onclick="toggleFav('B')" aria-label="Save image" title="Save">☆</button>
+  <div class="skill-head">
+    <h3>Style B — Central Metaphor</h3>
+    <div class="meta">1024×1024 · gpt-image-2 (Fal)</div>
+  </div>
+  <div class="image-wrap"><img src="~/.claude/skills/graphics/examples/B-example-web.webp" alt="Style B — /graphics" /></div>
+  <div class="one-line">Single hero illustration carrying ONE big idea.</div>
+
+  <details class="prompt-block">
+    <summary>📋 Show the canonical prompt</summary>
+    <pre class="prompt-text">Editorial illustration, single hero image carrying ONE big idea: a conductor at the center of a stage, baton lifted, eight different musical instruments arrayed in a fan around the conductor. Each instrument is a different shape representing one of eight visual styles (a card grid, a single illustration, a wheel, isometric blocks, a banner, a whiteboard sketch, a technical diagram, a typography poster). The conductor wears a warm amber outfit. Cream parchment background. Vibrant editorial palette: terracotta, sage green, mauve, steel blue. Crisp flat illustration with thin charcoal hairlines. NOT watercolor, NOT painterly, NOT photoreal. Title text &quot;GRAPHICS&quot; in serif display caps along the top. Single subtitle below the conductor: &quot;One skill, eight styles.&quot; English text only, no extra text, no logos, no watermarks.</pre>
+    <div class="prompt-meta">Source: <code>~/.claude/skills/graphics/prompts/B-prompt-template.md</code></div>
+  </details>
+
+  <div class="decision-here">
+    <div class="label-row">When you choose Style B</div>
+    <div class="options">
+      <label><input type="radio" name="d-B"><span class="opt-text">Use this style for current task</span></label>
+      <label><input type="radio" name="d-B"><span class="opt-text">Just looking — not selecting now</span></label>
+    </div>
+    <div class="own-words">
+      <label class="label-row" for="d-B_own">Notes / adaptations needed for current task</label>
+      <textarea id="d-B_own" name="d-B_own" placeholder="What to swap from the canonical prompt: title text, palette, subject, etc."></textarea>
+    </div>
+  </div>
+</div>
+
+<div class="skill-card" id="s-C" style="--c:#2f78ad;--c-soft:#d3e3f0">
+  <button class="fav-btn" onclick="toggleFav('C')" aria-label="Save image" title="Save">☆</button>
+  <div class="skill-head">
+    <h3>Style C — Wheel Hub-and-Spoke</h3>
+    <div class="meta">1024×1024 · gpt-image-2 (Fal)</div>
+  </div>
+  <div class="image-wrap"><img src="~/.claude/skills/graphics/examples/C-example-web.webp" alt="Style C — /graphics" /></div>
+  <div class="one-line">Hub with 8 spokes for parallel concepts.</div>
+
+  <details class="prompt-block">
+    <summary>📋 Show the canonical prompt</summary>
+    <pre class="prompt-text">Editorial wheel hub-and-spoke infographic. Centered circular hub labeled &quot;/graphics&quot; in serif display caps. Eight equal pie-slice radial segments fanning out from the hub, each bordered with a thin charcoal hairline. Each segment contains a small flat illustrated icon at the top, a short ALL-CAPS label, and a 6-word caption. Eight segment labels rotating clockwise from top: CARD GRID / CENTRAL METAPHOR / WHEEL / ISOMETRIC / BANNER / WHITEBOARD / DIAGRAM / TYPOGRAPHY. Cream parchment background. Vibrant locked palette: rust, sage, mauve, steel — rotated across segments. Crisp flat editorial illustration, thin charcoal hairlines. NOT watercolor, NOT painterly, NOT 3D, NOT neon. English only, no extra text, no watermarks.</pre>
+    <div class="prompt-meta">Source: <code>~/.claude/skills/graphics/prompts/C-prompt-template.md</code></div>
+  </details>
+
+  <div class="decision-here">
+    <div class="label-row">When you choose Style C</div>
+    <div class="options">
+      <label><input type="radio" name="d-C"><span class="opt-text">Use this style for current task</span></label>
+      <label><input type="radio" name="d-C"><span class="opt-text">Just looking — not selecting now</span></label>
+    </div>
+    <div class="own-words">
+      <label class="label-row" for="d-C_own">Notes / adaptations needed for current task</label>
+      <textarea id="d-C_own" name="d-C_own" placeholder="What to swap from the canonical prompt: title text, palette, subject, etc."></textarea>
+    </div>
+  </div>
+</div>
+
+<div class="skill-card" id="s-D" style="--c:#d49415;--c-soft:#f6e7bf">
+  <button class="fav-btn" onclick="toggleFav('D')" aria-label="Save image" title="Save">☆</button>
+  <div class="skill-head">
+    <h3>Style D — Isometric Pillars</h3>
+    <div class="meta">1024×1024 · gpt-image-2 (Fal)</div>
+  </div>
+  <div class="image-wrap"><img src="~/.claude/skills/graphics/examples/D-example-web.webp" alt="Style D — /graphics" /></div>
+  <div class="one-line">3D blocks stacked in three layers — entry / recipes / engines.</div>
+
+  <details class="prompt-block">
+    <summary>📋 Show the canonical prompt</summary>
+    <pre class="prompt-text">Isometric 3D blocks stacked in three layers, vector-style flat shading with thin charcoal hairlines. Bottom layer: a single wide block labeled &quot;SKILL.md ENTRY POINT&quot; in caps. Middle layer: eight smaller isometric blocks side by side, labeled A B C D E F G H — each block in a different color from a vibrant locked palette (rust, sage, mauve, steel, amber, teal, plum, terracotta). Top layer: three labeled blocks &quot;NotebookLM&quot; / &quot;gpt-image-2&quot; / &quot;Safe Pipeline&quot;. Cream parchment background. Title at top in serif display caps: &quot;/GRAPHICS — STACKED ARCHITECTURE&quot;. NOT watercolor, NOT photoreal, NOT painterly. Crisp flat editorial isometric illustration. English only, no extra text, no watermarks.</pre>
+    <div class="prompt-meta">Source: <code>~/.claude/skills/graphics/prompts/D-prompt-template.md</code></div>
+  </details>
+
+  <div class="decision-here">
+    <div class="label-row">When you choose Style D</div>
+    <div class="options">
+      <label><input type="radio" name="d-D"><span class="opt-text">Use this style for current task</span></label>
+      <label><input type="radio" name="d-D"><span class="opt-text">Just looking — not selecting now</span></label>
+    </div>
+    <div class="own-words">
+      <label class="label-row" for="d-D_own">Notes / adaptations needed for current task</label>
+      <textarea id="d-D_own" name="d-D_own" placeholder="What to swap from the canonical prompt: title text, palette, subject, etc."></textarea>
+    </div>
+  </div>
+</div>
+
+<div class="skill-card" id="s-E" style="--c:#964078;--c-soft:#ecd9e4">
+  <button class="fav-btn" onclick="toggleFav('E')" aria-label="Save image" title="Save">☆</button>
+  <div class="skill-head">
+    <h3>Style E — Course Banner</h3>
+    <div class="meta">1024×1024 · gpt-image-2 (Fal)</div>
+  </div>
+  <div class="image-wrap"><img src="~/.claude/skills/graphics/examples/E-example-web.webp" alt="Style E — /graphics" /></div>
+  <div class="one-line">Botanical-framed banner with brand gradient and centered title.</div>
+
+  <details class="prompt-block">
+    <summary>📋 Show the canonical prompt</summary>
+    <pre class="prompt-text">Square preview of a course-banner illustration. Soft botanical and editorial elements at the corners — abstract leaves, organic floral shapes — framing a centered title block. Title text in bold serif display caps: &quot;GRAPHICS&quot;. Subtitle below in italic sans: &quot;Eight Curated Styles, One Skill&quot;. Vibrant gradient backdrop: cream parchment fading into warm terracotta. Sage green and mauve accents on the botanical elements. Crisp flat editorial illustration, NOT watercolor, NOT pastel, NOT painterly. Course-banner aesthetic — Skool / membership / community brand feel. English only, no extra text, no watermarks.</pre>
+    <div class="prompt-meta">Source: <code>~/.claude/skills/graphics/prompts/E-prompt-template.md</code></div>
+  </details>
+
+  <div class="decision-here">
+    <div class="label-row">When you choose Style E</div>
+    <div class="options">
+      <label><input type="radio" name="d-E"><span class="opt-text">Use this style for current task</span></label>
+      <label><input type="radio" name="d-E"><span class="opt-text">Just looking — not selecting now</span></label>
+    </div>
+    <div class="own-words">
+      <label class="label-row" for="d-E_own">Notes / adaptations needed for current task</label>
+      <textarea id="d-E_own" name="d-E_own" placeholder="What to swap from the canonical prompt: title text, palette, subject, etc."></textarea>
+    </div>
+  </div>
+</div>
+
+<div class="skill-card" id="s-F" style="--c:#1f8a93;--c-soft:#cee7e9">
+  <button class="fav-btn" onclick="toggleFav('F')" aria-label="Save image" title="Save">☆</button>
+  <div class="skill-head">
+    <h3>Style F — Whiteboard Explainer</h3>
+    <div class="meta">1024×1024 · gpt-image-2 (Fal)</div>
+  </div>
+  <div class="image-wrap"><img src="~/.claude/skills/graphics/examples/F-example-web.webp" alt="Style F — /graphics" /></div>
+  <div class="one-line">Hand-drawn pencil sketch on cream paper — squiggle-underline title.</div>
+
+  <details class="prompt-block">
+    <summary>📋 Show the canonical prompt</summary>
+    <pre class="prompt-text">Hand-drawn pencil-sketch slide on cream paper. Sketchy charcoal outlines, soft colored-pencil fills (sage green, terracotta orange, mauve, steel blue). Hand-printed CAPS title at top: &quot;GRAPHICS&quot; with a red-orange squiggle underline beneath. Central illustrated diagram: a small skill icon labeled &quot;/graphics&quot; with eight curved arrow lines branching to eight small icons in a fan, each labeled A B C D E F G H. Right column: hand-printed bullet list with selectively underlined keywords — &quot;EIGHT styles, ONE skill&quot;, &quot;ASK FIRST&quot;, &quot;SAFE pipeline&quot;, &quot;EXAMPLE brief&quot;. Curved arrow annotations connecting diagram to bullets. Cream paper background. Vibrant accent colors. Conference whiteboard sketchnote aesthetic. NOT photoreal, NOT digital flat. English only, no extra text, no watermarks.</pre>
+    <div class="prompt-meta">Source: <code>~/.claude/skills/graphics/prompts/F-prompt-template.md</code></div>
+  </details>
+
+  <div class="decision-here">
+    <div class="label-row">When you choose Style F</div>
+    <div class="options">
+      <label><input type="radio" name="d-F"><span class="opt-text">Use this style for current task</span></label>
+      <label><input type="radio" name="d-F"><span class="opt-text">Just looking — not selecting now</span></label>
+    </div>
+    <div class="own-words">
+      <label class="label-row" for="d-F_own">Notes / adaptations needed for current task</label>
+      <textarea id="d-F_own" name="d-F_own" placeholder="What to swap from the canonical prompt: title text, palette, subject, etc."></textarea>
+    </div>
+  </div>
+</div>
+
+<div class="skill-card" id="s-G" style="--c:#4a6585;--c-soft:#d8dee7">
+  <button class="fav-btn" onclick="toggleFav('G')" aria-label="Save image" title="Save">☆</button>
+  <div class="skill-head">
+    <h3>Style G — Technical Diagram</h3>
+    <div class="meta">1024×1024 · gpt-image-2 (Fal)</div>
+  </div>
+  <div class="image-wrap"><img src="~/.claude/skills/graphics/examples/G-example-web.webp" alt="Style G — /graphics" /></div>
+  <div class="one-line">Modern flat developer-doc flowchart of /graphics workflow.</div>
+
+  <details class="prompt-block">
+    <summary>📋 Show the canonical prompt</summary>
+    <pre class="prompt-text">Modern flat developer-documentation flowchart. Boxes connected by labeled arrows. Top: &quot;User Invocation&quot; box. Below: &quot;SKILL.md (entry point)&quot; box. Below: &quot;ASK FIRST: type, dimensions, style, ref, color&quot; box. Below: &quot;Decision Tree → 8 Style Branches&quot; box. Below: a row of 8 small labeled boxes A through H. Below: two engine boxes — left &quot;NotebookLM (Style A)&quot; and right &quot;gpt-image-2 / Fal (B–H)&quot;. Below: &quot;safe-image.sh integrity check&quot; box. Bottom: &quot;Output PNG → Project Folder → iCloud Gallery&quot; box. All arrows labeled. Cream parchment background. Locked palette: sage green outlines, terracotta arrows, mauve fill on key boxes, steel blue accents. Title at top in serif caps: &quot;/GRAPHICS — ARCHITECTURE FLOWCHART&quot;. NOT photoreal, NOT painterly, NOT 3D. Crisp flat technical-doc illustration. English only, no extra text, no watermarks.</pre>
+    <div class="prompt-meta">Source: <code>~/.claude/skills/graphics/prompts/G-prompt-template.md</code></div>
+  </details>
+
+  <div class="decision-here">
+    <div class="label-row">When you choose Style G</div>
+    <div class="options">
+      <label><input type="radio" name="d-G"><span class="opt-text">Use this style for current task</span></label>
+      <label><input type="radio" name="d-G"><span class="opt-text">Just looking — not selecting now</span></label>
+    </div>
+    <div class="own-words">
+      <label class="label-row" for="d-G_own">Notes / adaptations needed for current task</label>
+      <textarea id="d-G_own" name="d-G_own" placeholder="What to swap from the canonical prompt: title text, palette, subject, etc."></textarea>
+    </div>
+  </div>
+</div>
+
+<div class="skill-card" id="s-H" style="--c:#d9483a;--c-soft:#fad3cf">
+  <button class="fav-btn" onclick="toggleFav('H')" aria-label="Save image" title="Save">☆</button>
+  <div class="skill-head">
+    <h3>Style H — Typography Image</h3>
+    <div class="meta">1024×1024 · gpt-image-2 (Fal)</div>
+  </div>
+  <div class="image-wrap"><img src="~/.claude/skills/graphics/examples/H-example-web.webp" alt="Style H — /graphics" /></div>
+  <div class="one-line">Editorial poster — the picture IS the typography.</div>
+
+  <details class="prompt-block">
+    <summary>📋 Show the canonical prompt</summary>
+    <pre class="prompt-text">Editorial graphic-design poster, square format, where the picture IS the typography. Massive bold sans-serif headline filling the upper third: &quot;/GRAPHICS&quot; — letter-spacing tight, deep terracotta orange. Below the headline: a thin horizontal divider line in sage green. Middle: clean sans-serif text arranged as a layout — &quot;EIGHT STYLES · ONE SKILL · ASK FIRST · SAFE PIPELINE&quot; — letters spaced evenly. Bottom: small italic editorial caption, two lines: &quot;Canonical graphics skill. One entry point for every visual asset.&quot; Cream parchment background. Sage green and terracotta orange palette. Vibrant editorial poster aesthetic. Sharp, legible, intentionally designed. NOT photoreal, NOT painterly. English only, no extra text, no watermarks.</pre>
+    <div class="prompt-meta">Source: <code>~/.claude/skills/graphics/prompts/H-prompt-template.md</code></div>
+  </details>
+
+  <div class="decision-here">
+    <div class="label-row">When you choose Style H</div>
+    <div class="options">
+      <label><input type="radio" name="d-H"><span class="opt-text">Use this style for current task</span></label>
+      <label><input type="radio" name="d-H"><span class="opt-text">Just looking — not selecting now</span></label>
+    </div>
+    <div class="own-words">
+      <label class="label-row" for="d-H_own">Notes / adaptations needed for current task</label>
+      <textarea id="d-H_own" name="d-H_own" placeholder="What to swap from the canonical prompt: title text, palette, subject, etc."></textarea>
+    </div>
+  </div>
+</div>
+</div><!-- /grid -->
+
+<!-- Minimizable actions control (default: minimized tab) -->
+<div class="actions-tab" id="actionsTab" onclick="toggleActions(true)" role="button" aria-label="Open actions" tabindex="0">⚡ Actions ↑</div>
+<div class="actions-bar" id="actionsBar" hidden>
+  <button class="act-primary" onclick="copyAnswers()">Copy My Answers</button>
+  <button class="act-primary" onclick="submitAnswers()">Submit</button>
+  <button class="act-secondary" onclick="clearAll()">Clear All</button>
+  <span id="copyStatus" class="act-status"></span>
+  <button class="act-min" onclick="toggleActions(false)" aria-label="Minimize">▼</button>
+</div>
+
+<!-- Lightbox for image enlarge -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" aria-label="Close">×</button>
+  <img id="lightboxImg" alt="Enlarged style example">
+</div>
+
+<style>
+  .actions-tab { position:fixed; bottom:14px; right:14px; background:var(--accent-dark); color:#fff; padding:8px 14px; border-radius:18px; font-size:0.82rem; font-weight:600; box-shadow:0 3px 10px rgba(0,0,0,0.22); cursor:pointer; user-select:none; z-index:50; font-family:inherit; }
+  .actions-tab:hover { background:var(--accent); }
+  .actions-bar { position:fixed; bottom:14px; left:50%; transform:translateX(-50%); background:var(--accent-dark); color:#fff; padding:10px 14px; border-radius:12px; box-shadow:0 4px 14px rgba(0,0,0,0.22); display:flex; align-items:center; gap:8px; flex-wrap:wrap; max-width:96%; z-index:50; }
+  .actions-bar button.act-primary { background:#fff; color:var(--accent-dark); border:none; padding:8px 14px; border-radius:6px; font-size:0.86rem; font-weight:700; cursor:pointer; font-family:inherit; }
+  .actions-bar button.act-secondary { background:rgba(255,255,255,0.15); color:#fff; border:1px solid rgba(255,255,255,0.4); padding:8px 14px; border-radius:6px; font-size:0.86rem; font-weight:600; cursor:pointer; font-family:inherit; }
+  .actions-bar button.act-min { background:transparent; color:#fff; border:none; font-size:1rem; cursor:pointer; padding:4px 8px; }
+  .act-status { font-size:0.78rem; opacity:0.9; min-width:80px; }
+</style>
+
+<script>
+const letters = ['A','B','C','D','E','F','G','H'];
+
+function toggleActions(open) {
+  document.getElementById('actionsTab').hidden = open;
+  document.getElementById('actionsBar').hidden = !open;
+}
+
+function openLightbox(src) {
+  const lb = document.getElementById('lightbox');
+  document.getElementById('lightboxImg').src = src;
+  lb.classList.add('open');
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+document.querySelectorAll('.image-wrap').forEach(w => {
+  w.addEventListener('click', () => {
+    const img = w.querySelector('img');
+    if (img) openLightbox(img.src);
+  });
+});
+
+function setStatus(msg) {
+  const el = document.getElementById('copyStatus');
+  el.innerText = msg;
+  setTimeout(() => { el.innerText = ''; }, 2400);
+}
+
+function toggleFav(L) {
+  const card = document.getElementById('s-' + L);
+  if (!card) return;
+  const btn = card.querySelector('.fav-btn');
+  const isOn = btn.classList.toggle('on');
+  btn.firstChild.nodeValue = isOn ? '★' : '☆';
+  const lbl = btn.querySelector('.lbl');
+  if (lbl) lbl.textContent = isOn ? 'Saved' : 'Save';
+  // Persist favorites in localStorage so a refresh keeps them
+  try {
+    const key = 'graphics-picker-favs';
+    const set = new Set(JSON.parse(localStorage.getItem(key) || '[]'));
+    isOn ? set.add(L) : set.delete(L);
+    localStorage.setItem(key, JSON.stringify([...set]));
+  } catch(e) {}
+}
+
+// Restore favorites on load
+try {
+  const favs = JSON.parse(localStorage.getItem('graphics-picker-favs') || '[]');
+  favs.forEach(L => {
+    const card = document.getElementById('s-' + L);
+    if (!card) return;
+    const btn = card.querySelector('.fav-btn');
+    btn.classList.add('on');
+    btn.firstChild.nodeValue = '★';
+    const lbl = btn.querySelector('.lbl');
+    if (lbl) lbl.textContent = 'Saved';
+  });
+} catch(e) {}
+
+function buildAnswerText() {
+  const lines = ["/GRAPHICS PICKER SELECTIONS — " + new Date().toISOString().slice(0,10), "".padEnd(60,'='), ""];
+  // Favorites (saved images) appear first so the agent reads them up top
+  const favs = letters.filter(L => {
+    const card = document.getElementById('s-' + L);
+    return card && card.querySelector('.fav-btn')?.classList.contains('on');
+  });
+  if (favs.length) {
+    const titles = favs.map(L => {
+      const h3 = document.querySelector('#s-' + L + ' .skill-head h3');
+      return h3 ? h3.innerText.trim() : 'Style ' + L;
+    });
+    lines.push("⭐ SAVED / FAVORITED IMAGES:");
+    titles.forEach(t => lines.push("  - " + t));
+    lines.push("");
+  }
+  for (const L of letters) {
+    const ins = document.querySelectorAll('input[name="d-' + L + '"]');
+    let sel = [];
+    ins.forEach(i => { if (i.checked) sel.push(i.closest("label").querySelector(".opt-text").innerText.trim()); });
+    const own = document.getElementById("d-" + L + "_own");
+    const t = own ? own.value.trim() : "";
+    if (sel.length === 0 && !t) continue;
+    lines.push("Style " + L);
+    if (sel.length) lines.push("  " + sel.join(" | "));
+    if (t) lines.push("  Adaptation: " + t);
+    lines.push("");
+  }
+  return lines.join("\n");
+}
+
+function copyAnswers() {
+  navigator.clipboard.writeText(buildAnswerText()).then(() => setStatus('Copied!'))
+    .catch(() => setStatus('Copy failed'));
+}
+
+function submitAnswers() {
+  const txt = buildAnswerText();
+  navigator.clipboard.writeText(txt).then(() => setStatus('Copied — paste in chat'))
+    .catch(() => setStatus('Copy failed'));
+}
+
+function clearAll() {
+  if (!confirm('Clear every selection, free-text answer, and saved favorite on this picker?')) return;
+  document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(i => { i.checked = false; });
+  document.querySelectorAll('textarea').forEach(t => { t.value = ''; });
+  document.querySelectorAll('.fav-btn.on').forEach(btn => {
+    btn.classList.remove('on');
+    btn.firstChild.nodeValue = '☆';
+    const lbl = btn.querySelector('.lbl');
+    if (lbl) lbl.textContent = 'Save';
+  });
+  try { localStorage.removeItem('graphics-picker-favs'); } catch(e) {}
+  setStatus('Cleared');
+}
+</script></div></body></html>

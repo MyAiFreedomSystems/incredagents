@@ -1,0 +1,23 @@
+.DS_Store
+*.bak
+*.bak-*
+SKILL.md.before-*
+SKILL.md.bak-*
+.env
+.env.*
+*.pem
+*.key
+
+# IncrediMem per-installation artifacts (regenerate with onboarding/onboard.py)
+incredimem/config/incredimem.json
+incredimem/PROFILE.md
+
+__pycache__/
+*.pyc
+
+# Additional hygiene patterns
+*.crt
+*.p12
+*.pfx
+*~
+.*.swp

@@ -1,0 +1,59 @@
+{
+  "_comment": "destinations.example.json — Schema reference for wrapup.config.json. This file is commented JSON (JSONC). Copy it to config/wrapup.config.json, strip comments, and edit placeholder values to match your infrastructure. Each destination has exactly six fields: id, type, format, path, endpoint, enabled. Rules: file/obsidian types require 'path' and must not have 'endpoint'; notion/notebooklm/webhook types require 'endpoint' and must not have 'path'. 'format' must be one of: markdown, html, json, raw-transcript. 'enabled' controls whether this destination receives output during wrapup.",
+  "destinations": [
+    {
+      "_comment": "FILE: Local filesystem archive. The fallback destination when no config is present.",
+      "id": "transcript-archive",
+      "type": "file",
+      "format": "markdown",
+      "path": "~/session-transcripts/",
+      "endpoint": "",
+      "enabled": true
+    },
+    {
+      "_comment": "SESSION-LOGS: Built-in markdown logging — zero-config default. No external services required. Each session produces YYYY-MM-DD_HHMM_session-summary.md containing: date, goal, accomplished, decisions, open threads, and lessons learned. This is the DEFAULT enabled destination — every user gets a working log system out of the box.",
+      "id": "session-logs",
+      "type": "file",
+      "format": "markdown",
+      "path": "~/session-logs/",
+      "endpoint": "",
+      "enabled": true
+    },
+    {
+      "_comment": "NOTION: Creates or appends to a Notion database page via the Notion API.",
+      "id": "notion-session-log",
+      "type": "notion",
+      "format": "markdown",
+      "path": "",
+      "endpoint": "https://api.notion.com/v1/pages",
+      "enabled": false
+    },
+    {
+      "_comment": "NOTEBOOKLM: Pushes the summary as a source document into a NotebookLM notebook.",
+      "id": "notebooklm-knowledge-base",
+      "type": "notebooklm",
+      "format": "markdown",
+      "path": "",
+      "endpoint": "https://notebooklm.google.com/api/v1/notebooks/YOUR_NOTEBOOK_ID/sources",
+      "enabled": false
+    },
+    {
+      "_comment": "OBSIDIAN: Writes the session summary as a Markdown note into a local Obsidian vault.",
+      "id": "obsidian-session-notes",
+      "type": "obsidian",
+      "format": "markdown",
+      "path": "~/Documents/ObsidianVault/Sessions/",
+      "endpoint": "",
+      "enabled": false
+    },
+    {
+      "_comment": "WEBHOOK: POSTs the session summary to any HTTP(S) webhook endpoint (Slack, Discord, Zapier, custom services, etc.).",
+      "id": "team-slack-webhook",
+      "type": "webhook",
+      "format": "json",
+      "path": "",
+      "endpoint": "https://hooks.slack.com/services/YOUR/WEBHOOK/URL",
+      "enabled": false
+    }
+  ]
+}

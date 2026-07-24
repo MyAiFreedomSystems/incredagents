@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IncredAgents-Skills Onboarding Walkthrough</title>
+<style>
+  :root {
+    --navy: #0A1020;
+    --gold: #C9A24A;
+    --light-bg: #E7E9F0;
+    --text: #0A1020;
+    --white: #FFFFFF;
+    --gold-soft: rgba(201,162,74,0.15);
+    --navy-soft: rgba(10,16,32,0.05);
+    --shadow: 0 2px 12px rgba(10,16,32,0.08);
+    --shadow-lg: 0 8px 32px rgba(10,16,32,0.12);
+    --radius: 14px;
+    --transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--light-bg);
+    color: var(--text);
+    line-height: 1.65;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Layout ── */
+  .container { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+  /* ── Header ── */
+  header {
+    background: var(--navy);
+    color: var(--white);
+    padding: 20px 0 16px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin: 0;
+  }
+  header .subtitle {
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--gold);
+    font-weight: 500;
+  }
+  header .version {
+    margin-top: 4px;
+    font-size: 12px;
+    opacity: 0.6;
+  }
+
+  /* ── Progress Bar ── */
+  .progress-wrap {
+    background: var(--navy);
+    padding: 0 0 24px;
+  }
+  .progress-bar {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .progress-step {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.15);
+    transition: var(--transition);
+    cursor: pointer;
+  }
+  .progress-step.active { background: var(--gold); }
+  .progress-step.completed { background: var(--gold); opacity: 0.5; }
+  .progress-label {
+    color: var(--white);
+    font-size: 13px;
+    font-weight: 600;
+    margin-left: 12px;
+    white-space: nowrap;
+  }
+
+  /* ── Step Navigation ── */
+  .step-nav {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 24px 0 8px;
+  }
+  .step-dot {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--white);
+    border: 2px solid var(--navy);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+    color: var(--navy);
+  }
+  .step-dot:hover { transform: scale(1.1); }
+  .step-dot.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    transform: scale(1.15);
+  }
+  .step-dot.completed {
+    background: var(--navy);
+    color: var(--gold);
+  }
+
+  /* ── Step Content ── */
+  .step-content { display: none; padding: 32px 0 48px; }
+  .step-content.active {
+    display: block;
+    animation: fadeIn 0.4s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .step-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 40px;
+    margin-bottom: 24px;
+  }
+  .step-number {
+    display: inline-block;
+    background: var(--gold-soft);
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+  }
+  .step-card h2 {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 16px;
+    letter-spacing: -0.3px;
+  }
+  .step-card h3 {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--navy);
+    margin: 24px 0 10px;
+  }
+  .step-card p {
+    font-size: 15px;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+  .step-card ul, .step-card ol {
+    margin: 12px 0 16px 20px;
+  }
+  .step-card li {
+    font-size: 15px;
+    margin-bottom: 8px;
+  }
+
+  /* ── Platform Cards ── */
+  .platform-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin: 24px 0;
+  }
+  .platform-card {
+    background: var(--white);
+    border: 2px solid var(--navy-soft);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+  }
+  .platform-card:hover {
+    border-color: var(--gold);
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-2px);
+  }
+  .platform-card.selected {
+    border-color: var(--gold);
+    background: var(--gold-soft);
+  }
+  .platform-card.selected::after {
+    content: '✓';
+    position: absolute;
+    top: 8px; right: 12px;
+    color: var(--gold);
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .platform-icon {
+    width: 48px; height: 48px;
+    margin: 0 auto 12px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 700;
+  }
+  .platform-icon.claude { background: #D97757; color: white; }
+  .platform-icon.hermes { background: #6B4EFF; color: white; }
+  .platform-icon.openclaw { background: #2D8B5F; color: white; }
+  .platform-icon.codex { background: #E05D2E; color: white; }
+  .platform-icon.cursor { background: #3B82F6; color: white; }
+  .platform-icon.antigravity { background: #8B5CF6; color: white; }
+  .platform-icon.opencode { background: #10B981; color: white; }
+  .platform-card h4 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+  .platform-card .path {
+    font-size: 12px;
+    color: #666;
+    font-family: 'SF Mono', Monaco, monospace;
+  }
+
+  /* ── Code Blocks ── */
+  .code-block {
+    background: var(--navy);
+    color: #d4d4d8;
+    border-radius: 10px;
+    padding: 20px 24px;
+    font-family: 'SF Mono', Monaco, 'Courier New', monospace;
+    font-size: 13px;
+    line-height: 1.55;
+    overflow-x: auto;
+    margin: 16px 0;
+  }
+  .code-block .comment { color: #6A9955; }
+  .code-block .key { color: #C586C0; }
+  .code-block .string { color: #CE9178; }
+  .code-block .gold { color: var(--gold); }
+
+  /* ── Check Items ── */
+  .check-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 16px 0;
+  }
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--navy-soft);
+    border-radius: 10px;
+    font-size: 14px;
+  }
+  .check-item .icon {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .check-item .icon.pass { background: #2D8B5F; color: white; }
+  .check-item .icon.detect { background: var(--gold); color: var(--navy); }
+  .check-item .icon.info { background: var(--navy); color: var(--gold); }
+  .check-item .label { font-weight: 600; }
+  .check-item .detail { color: #555; font-size: 13px; }
+
+  /* ── Table ── */
+  .key-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+  .key-table th {
+    text-align: left;
+    padding: 10px 14px;
+    background: var(--navy);
+    color: var(--white);
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .key-table th:first-child { border-radius: 8px 0 0 0; }
+  .key-table th:last-child { border-radius: 0 8px 0 0; }
+  .key-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--navy-soft);
+  }
+  .key-table tr:last-child td { border-bottom: none; }
+  .key-table .env-name {
+    font-family: 'SF Mono', Monaco, monospace;
+    font-size: 13px;
+    color: var(--navy);
+    font-weight: 600;
+  }
+
+  /* ── Callout ── */
+  .callout {
+    border-left: 4px solid var(--gold);
+    background: var(--gold-soft);
+    padding: 16px 20px;
+    border-radius: 0 10px 10px 0;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+  .callout strong { color: var(--navy); }
+
+  /* ── Flow Diagram ── */
+  .flow-diagram {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin: 24px 0;
+  }
+  .flow-node {
+    background: var(--navy);
+    color: var(--white);
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    min-width: 100px;
+  }
+  .flow-arrow {
+    color: var(--gold);
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  /* ── Summary Grid ── */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin: 20px 0;
+  }
+  .summary-item {
+    background: var(--navy-soft);
+    border-radius: 10px;
+    padding: 16px 20px;
+  }
+  .summary-item .num {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+  .summary-item .label {
+    font-size: 13px;
+    color: var(--text);
+    margin-top: 4px;
+  }
+
+  /* ── Buttons ── */
+  .btn-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 28px;
+    gap: 12px;
+  }
+  .btn {
+    padding: 12px 28px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: inherit;
+  }
+  .btn-primary {
+    background: var(--gold);
+    color: var(--navy);
+  }
+  .btn-primary:hover {
+    background: #B8923D;
+    transform: translateY(-1px);
+    box-shadow: var(--shadow);
+  }
+  .btn-secondary {
+    background: transparent;
+    color: var(--navy);
+    border: 2px solid var(--navy);
+  }
+  .btn-secondary:hover {
+    background: var(--navy);
+    color: var(--white);
+  }
+  .btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* ── Done State ── */
+  .done-banner {
+    text-align: center;
+    padding: 32px;
+  }
+  .done-check {
+    width: 64px; height: 64px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    background: #2D8B5F;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: 700;
+  }
+
+  /* ── Skill List ── */
+  .skill-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0;
+  }
+  .skill-tag {
+    background: var(--navy);
+    color: var(--gold);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  /* ── Header layout ── */
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+  .header-row .logo-mark {
+    flex-shrink: 0;
+  }
+  .header-text {
+    text-align: left;
+  }
+
+  /* ── Footer ── */
+  footer {
+    background: var(--navy);
+    color: rgba(255,255,255,0.6);
+    padding: 32px 0;
+    font-size: 13px;
+    border-top: 1px solid rgba(201,162,74,0.3);
+  }
+  .footer-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .footer-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--gold);
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .footer-info {
+    text-align: center;
+    line-height: 1.6;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    header h1 { font-size: 22px; }
+    .step-card { padding: 24px 20px; }
+    .platform-grid { grid-template-columns: 1fr; }
+    .summary-grid { grid-template-columns: 1fr; }
+    .progress-label { display: none; }
+    .flow-diagram { flex-direction: column; }
+    .flow-arrow { transform: rotate(90deg); }
+    .key-table { font-size: 12px; }
+    .key-table th, .key-table td { padding: 8px 10px; }
+    .btn { padding: 10px 20px; font-size: 14px; }
+  }
+  @media (max-width: 480px) {
+    .step-nav { gap: 4px; }
+    .step-dot { width: 28px; height: 28px; font-size: 12px; }
+    .step-card h2 { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="header-row">
+      <img class="logo-mark" src="assets/incredagents-mark.png" alt="IncredAgents" width="72" height="72">
+      <div class="header-text">
+        <h1>IncredAgents-Skills Onboarding</h1>
+        <div class="subtitle">Interactive Walkthrough — What You'll Experience</div>
+        <div class="version">v1.0.0 · Multi-Platform · Stdlib-Only</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<div class="container">
+
+  <!-- Step Dots -->
+  <div class="step-nav" id="stepNav"></div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Step 1: Welcome -->
+  <div class="step-content active" data-step="1">
+    <div class="step-card">
+      <span class="step-number">Step 1 of 9</span>
+      <h2>Welcome to IncredAgents-Skills</h2>
+      <p>IncredAgents-Skills is a portable collection of AI agent skills — onboarding scripts, memory systems, build-team orchestration, graphics pipelines, and more. This walkthrough shows you exactly what happens when you run the onboarding script.</p>
+
+      <h3>What the onboarding script does</h3>
+      <ul>
+        <li><strong>Auto-detects</strong> your operating system, Python version, Docker, and Ollama</li>
+        <li><strong>Discovers</strong> which API keys your installed skills need by parsing SKILL.md files at runtime</li>
+        <li><strong>Installs</strong> all 12 skills to the correct directory for your chosen platform</li>
+        <li><strong>Writes</strong> a secure <code>.env</code> file with your API keys (entered via hidden input)</li>
+        <li><strong>Verifies</strong> the installation with post-install checks</li>
+      </ul>
+
+      <h3>Supported Platforms</h3>
+      <div class="platform-grid">
+        <div class="platform-card" style="cursor:default">
+          <div class="platform-icon claude">C</div>
+          <h4>Claude Code</h4>
+          <div class="path">~/.claude/skills/</div>
+        </div>
+        <div class="platform-card" style="cursor:default">
+          <div class="platform-icon hermes">H</div>
+          <h4>Hermes Agent</h4>
+          <div class="path">~/.hermes/skills/</div>
+        </div>
+        <div class="platform-card" style="cursor:default">
+          <div class="platform-icon openclaw">O</div>
+          <h4>OpenClaw</h4>
+          <div class="path">~/.openclaw/skills/</div>
+        </div>
+        <div class="platform-card" style="cursor:default">
+          <div class="platform-icon codex">DX</div>
+          <h4>Codex</h4>
+          <div class="path">~/.codex/skills/</div>
+        </div>
+        <div class="platform-card" style="cursor:default">
+          <div class="platform-icon cursor">CS</div>
+          <h4>Cursor</h4>
+          <div class="path">~/.cursor/skills/</div>
+        </div>
+        <div class="platform-card" style="cursor:default">
+          <div class="platform-icon antigravity">AG</div>
+          <h4>Antigravity</h4>
+          <div class="path">~/.antigravity/skills/</div>
+        </div>
+        <div class="platform-card" style="cursor:default">
+          <div class="platform-icon opencode">OC</div>
+          <h4>OpenCode</h4>
+          <div class="path">~/.opencode/skills/</div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>No pip installs required.</strong> The onboarding script uses only Python standard library modules. It runs on macOS, Windows, and Linux.
+      </div>
+
+      <div class="callout">
+        <strong>Security first.</strong> API keys are entered via <code>getpass</code> — they are never printed, logged, or passed as CLI arguments. All <code>.env</code> files get <code>chmod 0600</code> permissions.
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" disabled>← Back</button>
+      <button class="btn btn-primary" onclick="nextStep()">Start Walkthrough →</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Step 2: Platform Selection -->
+  <div class="step-content" data-step="2">
+    <div class="step-card">
+      <span class="step-number">Step 2 of 9</span>
+      <h2>Platform Selection</h2>
+      <p>The script asks which AI agent platform you use. Click a card below to see where your skills will be installed.</p>
+
+      <div class="platform-grid">
+        <div class="platform-card" onclick="selectPlatform(this, 'claude-code')" id="pf-claude">
+          <div class="platform-icon claude">C</div>
+          <h4>Claude Code</h4>
+          <div class="path">~/.claude/skills/</div>
+        </div>
+        <div class="platform-card" onclick="selectPlatform(this, 'hermes-agent')" id="pf-hermes">
+          <div class="platform-icon hermes">H</div>
+          <h4>Hermes Agent</h4>
+          <div class="path">~/.hermes/skills/</div>
+        </div>
+        <div class="platform-card" onclick="selectPlatform(this, 'openclaw')" id="pf-openclaw">
+          <div class="platform-icon openclaw">O</div>
+          <h4>OpenClaw</h4>
+          <div class="path">~/.openclaw/skills/</div>
+        </div>
+        <div class="platform-card" onclick="selectPlatform(this, 'codex')" id="pf-codex">
+          <div class="platform-icon codex">DX</div>
+          <h4>Codex</h4>
+          <div class="path">~/.codex/skills/</div>
+        </div>
+        <div class="platform-card" onclick="selectPlatform(this, 'cursor')" id="pf-cursor">
+          <div class="platform-icon cursor">CS</div>
+          <h4>Cursor</h4>
+          <div class="path">~/.cursor/skills/</div>
+        </div>
+        <div class="platform-card" onclick="selectPlatform(this, 'antigravity')" id="pf-antigravity">
+          <div class="platform-icon antigravity">AG</div>
+          <h4>Antigravity</h4>
+          <div class="path">~/.antigravity/skills/</div>
+        </div>
+        <div class="platform-card" onclick="selectPlatform(this, 'opencode')" id="pf-opencode">
+          <div class="platform-icon opencode">OC</div>
+          <h4>OpenCode</h4>
+          <div class="path">~/.opencode/skills/</div>
+        </div>
+      </div>
+
+      <div id="platformDetail" style="display:none">
+        <h3>Installation Details</h3>
+        <div class="check-list" id="platformChecks"></div>
+      </div>
+
+      <div class="callout">
+        <strong>You can select multiple platforms.</strong> The script installs skills to each platform's directory and writes platform-appropriate config files.
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="prevStep()">← Back</button>
+      <button class="btn btn-primary" onclick="nextStep()">Next →</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Step 3: Prerequisites Check -->
+  <div class="step-content" data-step="3">
+    <div class="step-card">
+      <span class="step-number">Step 3 of 9</span>
+      <h2>Prerequisites Auto-Detection</h2>
+      <p>The script automatically detects your system environment. No manual input needed — it checks each prerequisite and reports what it finds.</p>
+
+      <div class="check-list">
+        <div class="check-item">
+          <div class="icon detect">OS</div>
+          <div>
+            <div class="label">Operating System</div>
+            <div class="detail">Detects macOS, Windows, or Linux and the architecture (arm64, x86_64)</div>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="icon detect">PY</div>
+          <div>
+            <div class="label">Python 3</div>
+            <div class="detail">Verifies Python 3 is installed and reports the version. Required — the script itself runs on Python 3.</div>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="icon detect">D</div>
+          <div>
+            <div class="label">Docker</div>
+            <div class="detail">Checks if Docker is available (needed for some skills like Cognee memory system). Optional — skills work without it.</div>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="icon detect">O</div>
+          <div>
+            <div class="label">Ollama</div>
+            <div class="detail">Checks if Ollama is running locally. Needed for local model dispatch in build-team and brief-me skills. Optional.</div>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="icon info">CLI</div>
+          <div>
+            <div class="label">Agent CLI Detection</div>
+            <div class="detail">Checks if your chosen platform's CLI tool (<code>claude</code>, <code>hermes</code>, or <code>openclaw</code>) is installed</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>Missing something?</strong> The script doesn't fail on missing optional prerequisites. It reports what's available and continues. Docker and Ollama are only needed for specific skills — most skills work with just Python 3.
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="prevStep()">← Back</button>
+      <button class="btn btn-primary" onclick="nextStep()">Next →</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Step 4: API Key Setup -->
+  <div class="step-content" data-step="4">
+    <div class="step-card">
+      <span class="step-number">Step 4 of 9</span>
+      <h2>API Key Configuration</h2>
+      <p>The script dynamically discovers which API keys your installed skills need by parsing every <code>SKILL.md</code> file in the repo. It uses regex patterns to find environment variable references — no hardcoded key list.</p>
+
+      <h3>How keys are entered</h3>
+      <p>Each key is prompted via <code>getpass.getpass()</code> — the same mechanism used for password input. Your keystrokes are never echoed to the terminal, never logged, and never stored in plaintext anywhere except the <code>.env</code> file.</p>
+
+      <div class="code-block"><span class="comment"># What you see in the terminal:</span>
+  Step 6: API key configuration...
+    Keys will be entered via hidden input (<span class="key">getpass</span>).
+    Values are never printed, logged, or stored in plaintext except .env.
+    Press Enter to skip any key you don't have.
+
+    <span class="gold">FAL_KEY</span>: <span class="comment">█</span>
+    <span class="gold">OLLAMA_API_KEY</span>: <span class="comment">█</span>
+    <span class="gold">WATCHTOWER_API_KEY</span>: already set in environment</div>
+
+      <h3>Keys discovered from skills</h3>
+      <p>The script scans all 12 <code>SKILL.md</code> files for patterns like <code>$&#123;VAR_NAME&#125;</code>, <code>$VAR_NAME</code>, <code>os.getenv("VAR_NAME")</code>, and <code>os.environ["VAR_NAME"]</code>. Common env vars (PATH, HOME, etc.) are excluded automatically.</p>
+
+      <table class="key-table">
+        <thead>
+          <tr>
+            <th>Key</th>
+            <th>Where it's used</th>
+            <th>Get it at</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="env-name">FAL_KEY</td>
+            <td>Graphics skill — image generation via Fal.ai</td>
+            <td>fal.ai/dashboard/keys</td>
+          </tr>
+          <tr>
+            <td class="env-name">OLLAMA_API_KEY</td>
+            <td>Build team, brief-me — cloud model dispatch</td>
+            <td>ollama.com/settings/keys</td>
+          </tr>
+          <tr>
+            <td class="env-name">WATCHTOWER_API_KEY</td>
+            <td>Brief-me — pushing briefs to Watchtower</td>
+            <td>Watchtower instance settings</td>
+          </tr>
+          <tr>
+            <td class="env-name">OPENAI_API_KEY</td>
+            <td>Graphics, AI-SEO — GPT models, image gen</td>
+            <td>platform.openai.com/api-keys</td>
+          </tr>
+          <tr>
+            <td class="env-name">TELEGRAM_BOT_TOKEN</td>
+            <td>Goal skill — launch notifications</td>
+            <td>t.me/BotFather</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout">
+        <strong>Skip what you don't need.</strong> Press Enter to skip any key. You only need keys for services you actually use. The <code>.env.example</code> file in the repo lists all possible keys with their renewal URLs.
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="prevStep()">← Back</button>
+      <button class="btn btn-primary" onclick="nextStep()">Next →</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Step 5: Agent Provisioning -->
+  <div class="step-content" data-step="5">
+    <div class="step-card">
+      <span class="step-number">Step 5 of 9</span>
+      <h2>Agent Provisioning</h2>
+      <p>The script checks whether your chosen AI agent platform is installed and its CLI is available. If the CLI isn't found, it provides installation instructions.</p>
+
+      <div class="code-block"><span class="comment"># Step 4 in the script: Checking platform CLI availability</span>
+  Step 4: Checking platform CLI availability...
+    <span class="string">Claude Code</span>: <span class="gold">CLI detected</span>  <span class="comment"># ✓ 'claude' found in PATH</span>
+    <span class="string">Hermes Agent</span>: <span class="comment">not found</span>   <span class="comment"># shows install URL</span></div>
+
+      <h3>If a platform CLI is missing</h3>
+      <p>The script doesn't fail. It reports the missing CLI and shows the installation URL so you can install it and re-run onboarding.</p>
+
+      <div class="check-list">
+        <div class="check-item">
+          <div class="icon pass">✓</div>
+          <div>
+            <div class="label">Claude Code — <code>claude</code> CLI</div>
+            <div class="detail">Install at: docs.anthropic.com/en/docs/claude-code/overview</div>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="icon pass">✓</div>
+          <div>
+            <div class="label">Hermes Agent — <code>hermes</code> CLI</div>
+            <div class="detail">Install at: hermes-agent.nousresearch.com/docs</div>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="icon pass">✓</div>
+          <div>
+            <div class="label">OpenClaw — <code>openclaw</code> CLI</div>
+            <div class="detail">Install at: github.com/nousresearch/openclaw</div>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="icon pass">✓</div>
+          <div>
+            <div class="label">Codex — <code>codex</code> CLI</div>
+            <div class="detail">Install at: github.com/openai/codex</div>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="icon pass">✓</div>
+          <div>
+            <div class="label">Cursor — <code>cursor</code> CLI</div>
+            <div class="detail">Install at: cursor.com</div>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="icon pass">✓</div>
+          <div>
+            <div class="label">Antigravity — <code>antigravity</code> CLI</div>
+            <div class="detail">Install at: gemini.google.com/antigravity</div>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="icon pass">✓</div>
+          <div>
+            <div class="label">OpenCode — <code>opencode</code> CLI</div>
+            <div class="detail">Install at: github.com/opencode-ai/opencode</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>Vault path.</strong> The script also asks for your Obsidian vault path (for skills that integrate with Obsidian notes). This is optional — press Enter to use the default.
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="prevStep()">← Back</button>
+      <button class="btn btn-primary" onclick="nextStep()">Next →</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Step 6: Skill Installation -->
+  <div class="step-content" data-step="6">
+    <div class="step-card">
+      <span class="step-number">Step 6 of 9</span>
+      <h2>Skill Installation</h2>
+      <p>The script discovers all skill directories in the repo and copies each one to your platform's skills directory. It finds 12 skills total.</p>
+
+      <div class="flow-diagram">
+        <div class="flow-node">Repo<br><small>IncredAgents-Skills/</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">Detect<br><small>12 skill dirs</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">Copy<br><small>each skill</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">Install<br><small>~/.claude/skills/</small></div>
+      </div>
+
+      <h3>12 skills installed</h3>
+      <div class="skill-list">
+        <span class="skill-tag">brief-me</span>
+        <span class="skill-tag">goal</span>
+        <span class="skill-tag">graphics</span>
+        <span class="skill-tag">hooks-guide</span>
+        <span class="skill-tag">kaizen</span>
+        <span class="skill-tag">moe-build-team</span>
+        <span class="skill-tag">pre-build-sop</span>
+        <span class="skill-tag">provision-agent</span>
+        <span class="skill-tag">provision-project</span>
+        <span class="skill-tag">provision-team</span>
+        <span class="skill-tag">routing-matrix</span>
+        <span class="skill-tag">wrapup</span>
+      </div>
+
+      <div class="code-block"><span class="comment"># What you see:</span>
+  Step 7: Installing skills...
+    Found 12 skill director(y/ies) to install.
+
+    Installing for Claude Code...
+      brief-me: installed to ~/.claude/skills/brief-me
+      goal: installed to ~/.claude/skills/goal
+      graphics: installed to ~/.claude/skills/graphics
+      <span class="comment">... 9 more ...</span>
+      wrapup: installed to ~/.claude/skills/wrapup</div>
+
+      <div class="callout">
+        <strong>Each skill is a self-contained directory.</strong> The copy includes <code>SKILL.md</code>, scripts, references, templates, and any supporting files. The original repo is never modified.
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="prevStep()">← Back</button>
+      <button class="btn btn-primary" onclick="nextStep()">Next →</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Step 7: Verification -->
+  <div class="step-content" data-step="7">
+    <div class="step-card">
+      <span class="step-number">Step 7 of 9</span>
+      <h2>Post-Install Verification</h2>
+      <p>After skills are installed and the <code>.env</code> file is written, the script runs verification checks to confirm everything is in place.</p>
+
+      <h3>What gets checked</h3>
+      <div class="check-list">
+        <div class="check-item">
+          <div class="icon pass">✓</div>
+          <div>
+            <div class="label">Skills directory exists</div>
+            <div class="detail">Confirms <code>~/.claude/skills/</code> (or platform equivalent) was created and has content</div>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="icon pass">✓</div>
+          <div>
+            <div class="label">Config file exists</div>
+            <div class="detail">Verifies <code>.credentials.json</code> (Claude Code), <code>config.yaml</code> (Hermes), or <code>.env</code> (OpenClaw) is present</div>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="icon pass">✓</div>
+          <div>
+            <div class="label">Config file is valid</div>
+            <div class="detail">Parses the config file as JSON or YAML to confirm it's not corrupted</div>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="icon pass">✓</div>
+          <div>
+            <div class="label">.env file written</div>
+            <div class="detail">Confirms the <code>.env</code> file exists with <code>chmod 0600</code> permissions</div>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="icon info">M</div>
+          <div>
+            <div class="label">Old .env migration</div>
+            <div class="detail">If a prior <code>~/Documents/Brain/.env</code> exists, the script detects it and offers to import keys (never deletes the original)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="code-block"><span class="comment"># Verification output:</span>
+  Step 11: Post-install verification...
+
+    Verifying Claude Code...
+      <span class="gold">PASS</span>: skills directory exists at ~/.claude/skills (12 skills)
+      <span class="gold">PASS</span>: config file exists at ~/.claude/.credentials.json
+      <span class="gold">PASS</span>: config file is valid JSON</div>
+
+      <div class="callout">
+        <strong>Old .env migration is safe.</strong> If the script finds a prior workspace <code>.env</code>, it lists the keys it found (names only, never values) and suggests archiving after import. The original file is never deleted.
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="prevStep()">← Back</button>
+      <button class="btn btn-primary" onclick="nextStep()">Next →</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Step 8: Session Archive Configuration -->
+  <div class="step-content" data-step="8">
+    <div class="step-card">
+      <span class="step-number">Step 8 of 9</span>
+      <h2>Session Archive Configuration</h2>
+      <p>The wrapup skill saves your session data at the end of every session. This step configures where that data goes, what format it takes, and which services receive it. Everything has a zero-config default — you can skip right past this and your sessions will still be logged.</p>
+
+      <h3>What you'll be asked</h3>
+
+      <div class="check-list">
+        <div class="check-item">
+          <div class="icon info">📁</div>
+          <div>
+            <div class="label">Session Transcript Archive Path</div>
+            <div class="detail"><em>"Where should your session transcripts be archived?"</em> — Default: <code>~/session-transcripts/</code>. The raw transcript is saved here first, before any summarization.</div>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="icon info">🔗</div>
+          <div>
+            <div class="label">Destination Services</div>
+            <div class="detail"><em>"Which services should your wrapup push to?"</em> — Multi-select from: Notion, NotebookLM, Obsidian vault, file ledger, webhook, built-in markdown logs, or none. Choose as many as you need.</div>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="icon info">📝</div>
+          <div>
+            <div class="label">Format Selection</div>
+            <div class="detail"><em>"How do you want each formatted?"</em> — Choose from: Markdown, HTML, JSON, or raw transcript. Each destination can use a different format.</div>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="icon info">🧠</div>
+          <div>
+            <div class="label">Memory / Durable Facts Destination</div>
+            <div class="detail"><em>"Where should durable facts and memories be saved?"</em> — Options: built-in markdown logs (<code>~/session-logs/</code>), Obsidian vault, external memory system, or none. The markdown log is the zero-config default.</div>
+          </div>
+        </div>
+      </div>
+
+      <h3>Built-in Markdown Logging (Zero-Config Default)</h3>
+      <p>If no memory destination is configured, the wrapup skill automatically creates a markdown log at <code>~/session-logs/</code>. Each session gets a file named <code>YYYY-MM-DD_HHMM_session-summary.md</code> containing:</p>
+      <ul>
+        <li><strong>Date</strong> — when the session occurred</li>
+        <li><strong>Goal</strong> — what you set out to accomplish</li>
+        <li><strong>Accomplished</strong> — what was actually delivered</li>
+        <li><strong>Decisions</strong> — choices made and by whom</li>
+        <li><strong>Open Threads</strong> — unresolved items and blockers</li>
+        <li><strong>Lessons Learned</strong> — patterns and insights from the session</li>
+      </ul>
+
+      <div class="code-block"><span class="comment"># Example session log file:</span>
+<span class="gold">~/session-logs/2026-07-20_1430_session-summary.md</span>
+
+<span class="comment">## Session Summary — 2026-07-20 14:30</span>
+<span class="comment">### Goal</span>
+<span class="comment">Refactor the authentication module</span>
+<span class="comment">### Accomplished</span>
+<span class="comment">- Migrated auth from JWT to session tokens</span>
+<span class="comment">- Added refresh token rotation</span>
+<span class="comment">### Decisions</span>
+<span class="comment">- Use httpOnly cookies for token storage</span>
+<span class="comment">### Open Threads</span>
+<span class="comment">- Rate limiting still needs implementation</span>
+<span class="comment">### Lessons Learned</span>
+<span class="comment">- Session token approach simplified the middleware by 40%</span></div>
+
+      <div class="callout">
+        <strong>No external services required.</strong> The markdown logging system works out of the box with zero configuration. It requires no API keys, no cloud services, and no setup — just a local directory. You can upgrade to Notion, Obsidian, or other destinations later via <code>wrapup.config.json</code>.
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="prevStep()">← Back</button>
+      <button class="btn btn-primary" onclick="nextStep()">Next →</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════ -->
+
+  <!-- Step 9: Done -->
+  <div class="step-content" data-step="9">
+    <div class="step-card">
+      <div class="done-banner">
+        <div class="done-check">✓</div>
+        <span class="step-number">Step 9 of 9</span>
+        <h2>Onboarding Complete</h2>
+      </div>
+
+      <p style="text-align:center;font-size:16px;margin-bottom:24px">Everything is configured and verified. Here's a summary of what was set up.</p>
+
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="num">12</div>
+          <div class="label">Skills installed to your platform's skills directory</div>
+        </div>
+        <div class="summary-item">
+          <div class="num">1</div>
+          <div class="label">Secure .env file written with chmod 0600 permissions</div>
+        </div>
+        <div class="summary-item">
+          <div class="num">3+</div>
+          <div class="label">Verification checks passed (directory, config, JSON/YAML)</div>
+        </div>
+        <div class="summary-item">
+          <div class="num">0</div>
+          <div class="label">API key values printed or logged — all entered via getpass</div>
+        </div>
+      </div>
+
+      <h3>What was configured</h3>
+      <ul>
+        <li><strong>Skills directory</strong> — 12 skill folders copied to <code>~/.claude/skills/</code> (or your platform's equivalent)</li>
+        <li><strong>.env file</strong> — Written with your API keys, secured with <code>chmod 0600</code></li>
+        <li><strong>Config file</strong> — Platform config verified as valid JSON/YAML</li>
+        <li><strong>Vault path</strong> — Obsidian vault path recorded (if provided)</li>
+        <li><strong>Migration</strong> — Old <code>.env</code> keys imported if found (original preserved)</li>
+      </ul>
+
+      <h3>What you can do next</h3>
+      <ul>
+        <li>Start using any of the 12 skills in your AI agent — they're now available across 7 platforms</li>
+        <li>Run <code>python3 onboard.py --dry-run --non-interactive</code> to see a preview without changes</li>
+        <li>Add more API keys later by editing your <code>.env</code> file directly</li>
+        <li>Re-run <code>python3 onboard.py</code> after adding new skills to the repo</li>
+      </ul>
+
+      <div class="callout">
+        <strong>That's it.</strong> Your AI agent now has access to build-team orchestration, structured planning (<code>/goal</code>), brief assembly (<code>/brief-me</code>), graphics generation, Kaizen discipline, memory systems, and more — all from a single onboarding script.
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="prevStep()">← Back</button>
+      <button class="btn btn-primary" onclick="goToStep(1)">Start Over ↻</button>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <div class="container">
+    <div class="footer-content">
+      <div class="footer-logo">
+        <img src="assets/incredagents-mark.png" alt="IncredAgents" width="24" height="24">
+        <span>IncredAgents LLC</span>
+      </div>
+      <div class="footer-info">
+        Copyright © 2026 IncredAgents LLC · All rights reserved<br>
+        IncredAgents-Skills · Multi-Platform Onboarding · v1.0.0 · Stdlib-only · macOS · Windows · Linux
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ── State ──
+  let currentStep = 1;
+  const totalSteps = 9;
+  const stepTitles = [
+    'Welcome', 'Platform', 'Prerequisites', 'API Keys',
+    'Provisioning', 'Install', 'Verify', 'Session Archive', 'Done'
+  ];
+
+  // ── Build progress bar ──
+  const progressBar = document.getElementById('progressBar');
+  for (let i = 1; i <= totalSteps; i++) {
+    const seg = document.createElement('div');
+    seg.className = 'progress-step';
+    seg.onclick = () => goToStep(i);
+    progressBar.appendChild(seg);
+  }
+  const progressLabel = document.createElement('div');
+  progressLabel.className = 'progress-label';
+  progressLabel.id = 'progressLabel';
+  progressBar.appendChild(progressLabel);
+
+  // ── Build step dots ──
+  const stepNav = document.getElementById('stepNav');
+  for (let i = 1; i <= totalSteps; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'step-dot';
+    dot.textContent = i;
+    dot.onclick = () => goToStep(i);
+    dot.title = stepTitles[i - 1];
+    stepNav.appendChild(dot);
+  }
+
+  // ── Navigation ──
+  function updateUI() {
+    // Step content
+    document.querySelectorAll('.step-content').forEach(el => {
+      el.classList.toggle('active', parseInt(el.dataset.step) === currentStep);
+    });
+    // Step dots
+    document.querySelectorAll('.step-dot').forEach((dot, i) => {
+      dot.classList.remove('active', 'completed');
+      if (i + 1 === currentStep) dot.classList.add('active');
+      else if (i + 1 < currentStep) dot.classList.add('completed');
+    });
+    // Progress bar
+    document.querySelectorAll('.progress-step').forEach((seg, i) => {
+      seg.classList.remove('active', 'completed');
+      if (i + 1 === currentStep) seg.classList.add('active');
+      else if (i + 1 < currentStep) seg.classList.add('completed');
+    });
+    progressLabel.textContent = stepTitles[currentStep - 1] + ' (' + currentStep + '/' + totalSteps + ')';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function nextStep() {
+    if (currentStep < totalSteps) { currentStep++; updateUI(); }
+  }
+  function prevStep() {
+    if (currentStep > 1) { currentStep--; updateUI(); }
+  }
+  function goToStep(n) {
+    currentStep = n; updateUI();
+  }
+
+  // ── Platform selection (Step 2) ──
+  const platformInfo = {
+    'claude-code': {
+      label: 'Claude Code',
+      checks: [
+        { icon: 'pass', text: 'Skills → ~/.claude/skills/' },
+        { icon: 'pass', text: 'Config → ~/.claude/.credentials.json (JSON)' },
+        { icon: 'info', text: 'CLI → claude (docs.anthropic.com)' }
+      ]
+    },
+    'hermes-agent': {
+      label: 'Hermes Agent',
+      checks: [
+        { icon: 'pass', text: 'Skills → ~/.hermes/skills/' },
+        { icon: 'pass', text: 'Config → ~/.hermes/config.yaml (YAML)' },
+        { icon: 'info', text: 'CLI → hermes (hermes-agent.nousresearch.com)' }
+      ]
+    },
+    'openclaw': {
+      label: 'OpenClaw',
+      checks: [
+        { icon: 'pass', text: 'Skills → ~/.openclaw/skills/' },
+        { icon: 'pass', text: 'Config → ~/.openclaw/.env (env format)' },
+        { icon: 'info', text: 'CLI → openclaw (github.com/nousresearch/openclaw)' }
+      ]
+    },
+    'codex': {
+      label: 'Codex',
+      checks: [
+        { icon: 'pass', text: 'Skills → ~/.codex/skills/' },
+        { icon: 'pass', text: 'Config → ~/.codex/.env (env format)' },
+        { icon: 'info', text: 'CLI → codex (github.com/openai/codex)' }
+      ]
+    },
+    'cursor': {
+      label: 'Cursor',
+      checks: [
+        { icon: 'pass', text: 'Skills → ~/.cursor/skills/' },
+        { icon: 'pass', text: 'Config → ~/.cursor/.env (env format)' },
+        { icon: 'info', text: 'CLI → cursor (cursor.com)' }
+      ]
+    },
+    'antigravity': {
+      label: 'Antigravity',
+      checks: [
+        { icon: 'pass', text: 'Skills → ~/.antigravity/skills/' },
+        { icon: 'pass', text: 'Config → ~/.antigravity/.env (env format)' },
+        { icon: 'info', text: 'CLI → antigravity (gemini.google.com/antigravity)' }
+      ]
+    },
+    'opencode': {
+      label: 'OpenCode',
+      checks: [
+        { icon: 'pass', text: 'Skills → ~/.opencode/skills/' },
+        { icon: 'pass', text: 'Config → ~/.opencode/.env (env format)' },
+        { icon: 'info', text: 'CLI → opencode (github.com/opencode-ai/opencode)' }
+      ]
+    }
+  };
+
+  function selectPlatform(card, key) {
+    // Toggle selection
+    document.querySelectorAll('.platform-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+
+    // Show details
+    const detail = document.getElementById('platformDetail');
+    const checks = document.getElementById('platformChecks');
+    const info = platformInfo[key];
+    checks.innerHTML = '';
+    info.checks.forEach(c => {
+      const item = document.createElement('div');
+      item.className = 'check-item';
+      item.innerHTML = '<div class="icon ' + c.icon + '">' + (c.icon === 'pass' ? '✓' : 'i') + '</div><div><div class="label">' + info.label + '</div><div class="detail">' + c.text + '</div></div>';
+      checks.appendChild(item);
+    });
+    detail.style.display = 'block';
+  }
+
+  // ── Init ──
+  updateUI();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,173 @@
+# Routing Matrix — Model Dispatch Configuration
+# ============================================
+# Fill in all <PLACEHOLDER> values with your model names, providers, and context windows.
+# Leave the structure (roles, policies) as-is unless you need a custom role shape.
+#
+# Quick reference:
+#   <MODEL_NAME>          — The model ID your provider recognizes (e.g., "gpt-4o", "claude-sonnet-4-20250514")
+#   <PROVIDER>            — Provider lane (openai, anthropic, ollama-local, ollama-cloud, openrouter, google, deepseek, zai, mlx-local)
+#   <CONTEXT_WINDOW>      — Max context tokens (e.g., 200000, 1000000)
+#   <STRENGTH_DESCRIPTION> — Why this model fits this role (one sentence)
+
+version: 1
+created: "<YYYY-MM-DD>"
+last_updated: "<YYYY-MM-DD>"
+
+# ── Policy ──────────────────────────────────────────────────────────────────
+policy:
+  no_repeat_model_in_sequence: true    # Never use same model twice in a row
+  parallel_allowed_roles:
+    - researcher                        # Only researchers can fan out
+  always_be_testing: true              # New models tested in real work, not synthetic benchmarks
+  team_shape: "3 advisors + 2 kaizen (8 voices total)"
+  single_model_mode: false             # Set true to use one model for ALL roles
+  reject_dispatch_for_banned: true     # Reject if dispatch names a banned model
+
+# ── Model pools ─────────────────────────────────────────────────────────────
+# Organize your models by how they're hosted.
+# Remove pools you don't use.
+
+model_pools:
+  cloud:
+    # ┌─────────────────────────────────────────────────────────────────────┐
+    # │ EXAMPLE — replace with your models:                                 │
+    # │ - id: <MODEL_NAME>                                                  │
+    # │   provider: <PROVIDER>                                              │
+    # │   context_window: <CONTEXT_WINDOW>                                  │
+    # │   strength: "<STRENGTH_DESCRIPTION>"                                │
+    # │   approved: true                                                     │
+    # └─────────────────────────────────────────────────────────────────────┘
+    # - id: gpt-4o
+    #   provider: openai
+    #   context_window: 128000
+    #   strength: "Flagship reasoning, strong generalist"
+    #   approved: true
+    # - id: claude-sonnet-4-20250514
+    #   provider: anthropic
+    #   context_window: 200000
+    #   strength: "Strong coding and analysis, 200K context"
+    #   approved: true
+
+  local:
+    # - id: <LOCAL_MODEL_NAME>
+    #   provider: ollama-local
+    #   context_window: <CONTEXT_WINDOW>
+    #   strength: "<STRENGTH_DESCRIPTION>"
+    #   approved: true
+
+  direct:
+    # Direct API providers (bypassing aggregators)
+    # - id: <MODEL_NAME>
+    #   provider: <PROVIDER>
+    #   context_window: <CONTEXT_WINDOW>
+    #   strength: "<STRENGTH_DESCRIPTION>"
+    #   approved: true
+
+# ── Banned models ───────────────────────────────────────────────────────────
+# Models in this list are never dispatched, even as fallback.
+banned: []
+  # - id: <BANNED_MODEL>
+  #   reason: "<why>"
+
+# ── Roles ───────────────────────────────────────────────────────────────────
+# Each role defines the primary model and a fallback chain.
+# Roles are executed in sequence_order (after orchestrator dispatch).
+# Each role should use a DIFFERENT model from adjacent roles in the chain.
+# The `lens` field describes what this role evaluates.
+
+roles:
+  orchestrator:
+    primary: "<ORCHESTRATOR_MODEL>"
+    provider: "<PROVIDER>"
+    strength: "<STRENGTH_DESCRIPTION>"
+    fallback_chain: []
+      # List fallbacks as "provider/model-id" pairs, ordered by preference:
+      # - "<PROVIDER>/<MODEL_ID>"
+      # - "<PROVIDER>/<MODEL_ID>"
+    lens: "orchestration, coordination, convergence"
+
+  advisor1:
+    primary: "<MODEL_NAME>"
+    provider: "<PROVIDER>"
+    strength: "<STRENGTH_DESCRIPTION>"
+    sequence_order: 1
+    fallback_chain: []
+    lens: "synthesis, second-order consequences, security watch"
+
+  advisor2:
+    primary: "<MODEL_NAME>"
+    provider: "<PROVIDER>"
+    strength: "<STRENGTH_DESCRIPTION>"
+    sequence_order: 2
+    fallback_chain: []
+    lens: "synthesis, second-order consequences, security watch"
+
+  advisor3:
+    primary: "<MODEL_NAME>"
+    provider: "<PROVIDER>"
+    strength: "<STRENGTH_DESCRIPTION>"
+    sequence_order: 3
+    fallback_chain: []
+    lens: "synthesis, second-order consequences, security watch"
+
+  builder:
+    primary: "<MODEL_NAME>"
+    provider: "<PROVIDER>"
+    strength: "<STRENGTH_DESCRIPTION>"
+    sequence_order: 4
+    fallback_chain: []
+    lens: "implementation, file paths, diff size"
+
+  qa:
+    primary: "<MODEL_NAME>"
+    provider: "<PROVIDER>"
+    strength: "<STRENGTH_DESCRIPTION>"
+    sequence_order: 5
+    fallback_chain: []
+    lens: "evidence verification, visual qa"
+
+  linter:
+    primary: "<MODEL_NAME>"
+    provider: "<PROVIDER>"
+    strength: "<STRENGTH_DESCRIPTION>"
+    sequence_order: 6
+    fallback_chain: []
+    lens: "correctness, schemas, contracts, security watch"
+
+  kaizen1:
+    primary: "<MODEL_NAME>"
+    provider: "<PROVIDER>"
+    strength: "<STRENGTH_DESCRIPTION>"
+    sequence_order: 7
+    fallback_chain: []
+    lens: "continuous improvement, leave-it-better-than-found"
+
+  kaizen2:
+    primary: "<MODEL_NAME>"
+    provider: "<PROVIDER>"
+    strength: "<STRENGTH_DESCRIPTION>"
+    sequence_order: 8
+    fallback_chain: []
+    lens: "continuous improvement, leave-it-better-than-found"
+
+  logger:
+    primary: "<MODEL_NAME>"
+    provider: "<PROVIDER>"
+    strength: "<STRENGTH_DESCRIPTION>"
+    fallback_chain: []
+    lens: "read-only audit trail"
+
+  # Optional: researcher (can run in parallel)
+  researcher:
+    primary: "<MODEL_NAME>"
+    provider: "<PROVIDER>"
+    strength: "<STRENGTH_DESCRIPTION>"
+    parallel: true
+    fallback_chain: []
+    lens: "research, analysis"
+
+# ── Validation ──────────────────────────────────────────────────────────────
+validation:
+  schema_check_on_load: true
+  reject_dispatch_for_banned: true
+  warn_on_unlisted_role: true

@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IncredAgents /goal — Structured Autonomous Execution Engine</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --border: #1e1e2e;
+    --text: #cdd6f4;
+    --muted: #6c7086;
+    --accent: #89b4fa;
+    --accent2: #a6e3a1;
+    --warn: #f9e2af;
+    --hot: #f38ba8;
+    --gradient-1: linear-gradient(135deg, #89b4fa, #cba6f7);
+    --gradient-2: linear-gradient(135deg, #a6e3a1, #89b4fa);
+    --gradient-3: linear-gradient(135deg, #f9e2af, #f38ba8);
+    --radius: 8px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── Hero ─────────────────────────────────────────────── */
+  .hero {
+    position: relative;
+    padding: 100px 24px 80px;
+    text-align: center;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(ellipse at center, rgba(137,180,250,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-block;
+    padding: 4px 14px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+    margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-size: clamp(32px, 6vw, 56px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    position: relative;
+  }
+  .hero h1 .slash { color: var(--accent); }
+  .hero h1 .highlight {
+    background: var(--gradient-1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero .subtitle {
+    font-size: 18px;
+    color: var(--muted);
+    margin-top: 16px;
+    max-width: 640px;
+    margin-left: auto; margin-right: auto;
+  }
+  .hero .tagline {
+    margin-top: 28px;
+    font-size: 15px;
+    color: var(--accent2);
+  }
+
+  /* ── Sections ─────────────────────────────────────────── */
+  .section {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 80px 24px;
+  }
+  .section + .section { border-top: 1px solid var(--border); }
+
+  .section h2 {
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+  .section h2 .num {
+    color: var(--accent);
+    font-weight: 400;
+    margin-right: 8px;
+  }
+  .section > p {
+    color: var(--muted);
+    margin-bottom: 32px;
+    font-size: 15px;
+  }
+
+  /* ── Phase Cards ──────────────────────────────────────── */
+  .phase-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+  }
+  .phase-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    position: relative;
+    transition: border-color 0.2s;
+  }
+  .phase-card:hover { border-color: var(--accent); }
+  .phase-card .phase-num {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .phase-card h3 {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .phase-card p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* ── Launch Layer ─────────────────────────────────────── */
+  .launch-viz {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    flex-wrap: wrap;
+    margin: 32px 0;
+  }
+  .launch-center {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: var(--gradient-1);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px; color: var(--bg);
+    z-index: 2;
+    box-shadow: 0 0 32px rgba(137,180,250,0.3);
+  }
+  .launch-arm {
+    width: 60px; height: 1px;
+    background: var(--border);
+    position: relative;
+  }
+  .launch-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    text-align: center;
+    min-width: 180px;
+    transition: border-color 0.2s;
+  }
+  .launch-box:hover { border-color: var(--accent2); }
+  .launch-box .icon {
+    font-size: 24px; margin-bottom: 6px;
+  }
+  .launch-box .name {
+    font-weight: 600; font-size: 14px;
+  }
+  .launch-box .desc {
+    font-size: 12px; color: var(--muted); margin-top: 4px;
+  }
+
+  /* ── State Machine ────────────────────────────────────── */
+  .state-machine {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 32px 0;
+    font-size: 13px;
+  }
+  .state {
+    padding: 10px 20px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-weight: 600;
+  }
+  .state.active-state { border-color: var(--accent2); color: var(--accent2); }
+  .state.paused-state { border-color: var(--warn); color: var(--warn); }
+  .state.done-state  { border-color: var(--accent); color: var(--accent); }
+  .arrow {
+    color: var(--muted);
+    font-size: 16px;
+  }
+  .state-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 4px;
+  }
+
+  /* ── Audit Steps ──────────────────────────────────────── */
+  .audit-steps {
+    counter-reset: step;
+  }
+  .audit-step {
+    display: flex;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+    counter-increment: step;
+  }
+  .audit-step::before {
+    content: counter(step);
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 600;
+    flex-shrink: 0;
+    color: var(--accent);
+  }
+  .audit-step strong { display: block; margin-bottom: 4px; font-size: 14px; }
+
+  /* ── Command Table ────────────────────────────────────── */
+  .cmd-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  .cmd-table th {
+    text-align: left;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+  }
+  .cmd-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .cmd-table code {
+    color: var(--accent);
+    background: rgba(137,180,250,0.1);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .cmd-table tr:hover td { background: rgba(137,180,250,0.03); }
+
+  /* ── Comparison ───────────────────────────────────────── */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-top: 24px;
+  }
+  @media (max-width: 700px) { .compare-grid { grid-template-columns: 1fr; } }
+  .compare-col {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+  }
+  .compare-col.winner { border-color: var(--accent2); }
+  .compare-col h4 {
+    font-size: 15px;
+    margin-bottom: 12px;
+  }
+  .compare-col ul {
+    list-style: none;
+    font-size: 13px;
+  }
+  .compare-col li {
+    padding: 6px 0;
+    color: var(--muted);
+  }
+  .compare-col li.yes { color: var(--accent2); }
+  .compare-col li.yes::before { content: '✓ '; }
+  .compare-col li.no::before  { content: '— '; }
+
+  /* ── Footer ───────────────────────────────────────────── */
+  .footer {
+    text-align: center;
+    padding: 48px 24px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .footer a { color: var(--accent); text-decoration: none; }
+  .footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<!-- ── Hero ──────────────────────────────────────────────── -->
+<header class="hero">
+  <div class="hero-badge">CLAUDE CODE SKILL</div>
+  <h1><span class="slash">/goal</span> <span class="highlight">IncredAgents</span></h1>
+  <p class="subtitle">
+    The structured autonomous execution engine that makes Claude Code
+    <em>actually finish</em> what it starts — with evidence to prove it.
+  </p>
+  <p class="tagline">
+    Plan &rarr; Launch &rarr; Execute &rarr; Audit. No vibes. No drift. No "I think I did that."
+  </p>
+</header>
+
+<!-- ── What It Does ──────────────────────────────────────── -->
+<div class="section">
+  <h2><span class="num">00</span> What It Does</h2>
+  <p>A single command that wires together planning, infrastructure, and execution into one governed pipeline.</p>
+
+  <div class="phase-grid">
+    <div class="phase-card">
+      <div class="phase-num">PHASE 1</div>
+      <h3>Plan</h3>
+      <p>
+        Forces every objective through an 11-section structured plan
+        <strong>before</strong> execution begins. Verifiable Definition of Done.
+        5-10 independently true/false acceptance criteria. Explicit out-of-scope
+        boundaries. Turn budget. No vague objectives allowed.
+      </p>
+    </div>
+    <div class="phase-card">
+      <div class="phase-num">PHASE 2</div>
+      <h3>Launch</h3>
+      <p>
+        Starts the Agent Swarm Heartbeat to monitor nemotron and deepseek
+        processes. Sends a Telegram alert to your phone with the goal name and
+        claude.ai/code link. Surfaces Remote Control instructions for mobile
+        steering. Three systems, one command.
+      </p>
+    </div>
+    <div class="phase-card">
+      <div class="phase-num">PHASE 3</div>
+      <h3>Execute</h3>
+      <p>
+        Turn-by-turn execution with token and time accounting. Acceptance
+        criteria tracked each turn. Session ledger logging. Stop hook prevents
+        Claude from ending the session mid-goal. Pause and resume anytime.
+      </p>
+    </div>
+    <div class="phase-card">
+      <div class="phase-num">PHASE 4</div>
+      <h3>Audit</h3>
+      <p>
+        6-step completion audit inspects <strong>real files and outputs</strong>
+        — not memory, not intention. If anything is missing or unverified, the
+        goal continues. Only when every acceptance criterion has evidence does
+        it mark complete.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ── The Launch Layer ──────────────────────────────────── -->
+<div class="section">
+  <h2><span class="num">01</span> The Launch Layer</h2>
+  <p>When a goal starts, three infrastructure systems fire simultaneously. This is what makes it different from every other /goal implementation.</p>
+
+  <div class="launch-viz">
+    <div class="launch-box">
+      <div class="icon">&#9889;</div>
+      <div class="name">Swarm Heartbeat</div>
+      <div class="desc">Monitors agent processes<br>Reports health to WatchTower<br>Alerts on state changes</div>
+    </div>
+    <div class="launch-arm"></div>
+    <div class="launch-center">/goal</div>
+    <div class="launch-arm"></div>
+    <div class="launch-box">
+      <div class="icon">&#9993;</div>
+      <div class="name">Telegram Alert</div>
+      <div class="desc">Goal title + objective<br>Plan file path<br>claude.ai/code link</div>
+    </div>
+  </div>
+  <div style="text-align:center; margin-top: -12px;">
+    <div class="launch-box" style="display:inline-block;">
+      <div class="icon">&#128241;</div>
+      <div class="name">Remote Control</div>
+      <div class="desc">Session available at claude.ai/code<br>Steer from browser or mobile app</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── State Machine ─────────────────────────────────────── -->
+<div class="section">
+  <h2><span class="num">02</span> Goal State Machine</h2>
+  <p>Goals live in SQLite with full lifecycle tracking. Every transition logs an event, updates the ledger, and sends a Telegram notification.</p>
+
+  <div class="state-machine">
+    <div>
+      <div class="state active-state">active</div>
+      <div class="state-label">executing</div>
+    </div>
+    <div class="arrow">&#8646;</div>
+    <div>
+      <div class="state paused-state">paused</div>
+      <div class="state-label">waiting</div>
+    </div>
+    <div class="arrow">&rarr;</div>
+    <div>
+      <div class="state done-state">complete</div>
+      <div class="state-label">audit passed</div>
+    </div>
+    <div class="arrow">&rarr;</div>
+    <div>
+      <div class="state">archived</div>
+      <div class="state-label">preserved</div>
+    </div>
+  </div>
+
+  <div style="text-align:center; margin-top:24px; font-size:13px; color:var(--muted);">
+    <code style="color:var(--accent);">~/.claude/goal/goals.sqlite</code> — WAL mode, never deleted, always archived.
+  </div>
+</div>
+
+<!-- ── Completion Audit ──────────────────────────────────── -->
+<div class="section">
+  <h2><span class="num">03</span> The Completion Audit</h2>
+  <p>No "feels done." No vibe words in the DoD. Every completion goes through a 6-step verification gate against real, current evidence.</p>
+
+  <div class="audit-steps">
+    <div class="audit-step">
+      <div><strong>Restate the objective</strong> as concrete deliverables and success criteria</div>
+    </div>
+    <div class="audit-step">
+      <div><strong>Build a prompt-to-artifact checklist</strong> — map every requirement, file, command, and deliverable to evidence</div>
+    </div>
+    <div class="audit-step">
+      <div><strong>Inspect real files, command output, and repo state</strong> — do not recall from memory</div>
+    </div>
+    <div class="audit-step">
+      <div><strong>Identify missing or weakly verified requirements</strong> — flag each specifically</div>
+    </div>
+    <div class="audit-step">
+      <div><strong>Continue work if anything is missing</strong> — do not proceed to complete</div>
+    </div>
+    <div class="audit-step">
+      <div><strong>Only when the audit passes</strong>, mark complete and log to the session ledger</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Commands ──────────────────────────────────────────── -->
+<div class="section">
+  <h2><span class="num">04</span> Commands</h2>
+  <p>Every operation is a single command. State persists across turns and sessions.</p>
+
+  <table class="cmd-table">
+    <thead>
+      <tr><th>Command</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>/goal build a dashboard</code></td><td>Plan, launch infrastructure, and begin execution</td></tr>
+      <tr><td><code>/goal --tokens 50k audit codebase</code></td><td>With soft token budget</td></tr>
+      <tr><td><code>/goal --title "My Goal" build x</code></td><td>With custom title for Telegram and Remote Control</td></tr>
+      <tr><td><code>/goal status</code></td><td>Show current goal with elapsed time, tokens, acceptance criteria</td></tr>
+      <tr><td><code>/goal pause</code></td><td>Pause active goal — releases the Stop hook</td></tr>
+      <tr><td><code>/goal resume</code></td><td>Resume paused goal — re-reads plan and continues</td></tr>
+      <tr><td><code>/goal complete</code></td><td>Run the 6-step completion audit, then mark complete</td></tr>
+      <tr><td><code>/goal clear</code></td><td>Archive goal (never delete — row preserved in SQLite)</td></tr>
+      <tr><td><code>/plan-for-goal design API</code></td><td>Draft a structured plan only (no execution)</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ── Comparison ────────────────────────────────────────── -->
+<div class="section">
+  <h2><span class="num">05</span> Compared to Alternatives</h2>
+  <p>How IncredAgents /goal stacks up against the native command and community projects.</p>
+
+  <div class="compare-grid">
+    <div class="compare-col">
+      <h4>Claude Code Native /goal</h4>
+      <ul>
+        <li class="yes">Accepts objectives</li>
+        <li class="yes">Runs until done</li>
+        <li class="no">Structured planning</li>
+        <li class="no">Verifiable DoD</li>
+        <li class="no">Pause / resume</li>
+        <li class="no">Completion audit</li>
+        <li class="no">Infrastructure launch</li>
+        <li class="no">Telegram notifications</li>
+        <li class="no">No-deletion governance</li>
+      </ul>
+    </div>
+    <div class="compare-col">
+      <h4>jthack/claude-goal</h4>
+      <ul>
+        <li class="yes">Pause / resume / clear</li>
+        <li class="yes">Stop hook</li>
+        <li class="yes">SQLite state</li>
+        <li class="yes">Completion audit</li>
+        <li class="no">Structured planning</li>
+        <li class="no">Acceptance criteria</li>
+        <li class="no">Infrastructure launch</li>
+        <li class="no">Telegram notifications</li>
+        <li class="no">No-deletion governance</li>
+      </ul>
+    </div>
+    <div class="compare-col winner">
+      <h4>IncredAgents /goal</h4>
+      <ul>
+        <li class="yes">Structured planning (11 sections)</li>
+        <li class="yes">Verifiable DoD + acceptance criteria</li>
+        <li class="yes">Pause / resume / clear / complete</li>
+        <li class="yes">Stop hook</li>
+        <li class="yes">SQLite state + event log</li>
+        <li class="yes">6-step completion audit</li>
+        <li class="yes">Swarm Heartbeat launch</li>
+        <li class="yes">Telegram notifications</li>
+        <li class="yes">Remote Control instructions</li>
+        <li class="yes">Session ledger integration</li>
+        <li class="yes">No-deletion governance</li>
+        <li class="yes">Pacific Time throughout</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ── Footer ────────────────────────────────────────────── -->
+<footer class="footer">
+  <p>
+    Built on <a href="https://github.com/jthack/claude-goal">jthack/claude-goal</a> (MIT)
+    and <a href="https://github.com/robonuggets/plan-for-goal">robonuggets/plan-for-goal</a> (CC BY 4.0).
+    Extended with IncredAgents workspace governance.
+  </p>
+  <p style="margin-top:8px;">~/.claude/skills/goal/ — install and invoke with <code style="color:var(--accent);">/goal</code></p>
+</footer>
+
+</body>
+</html>
