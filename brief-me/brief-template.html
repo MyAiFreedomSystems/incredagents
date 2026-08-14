@@ -1,0 +1,839 @@
+<!-- TEMPLATE. To make a new brief, replace only the words — the structure, styles, and scripts stay as they are. -->
+<!-- All company names, people, domains, dollar figures, and file paths in this file are FICTIONAL mock data. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fern &amp; Flour Bakery SEO Strategy — The Six Decisions — FreedomAIOS Team Brief</title>
+
+<style>
+/* ============================================================
+   FreedomAIOS Theme, portable token sheet — INLINED IN FULL
+   (theme token sheet, inlined in full)
+   ============================================================ */
+
+:root {
+  /* Brand palette */
+  --navy:       #1B3A5C;  /* primary: mastheads, headings, structure */
+  --amber:      #D9A441;  /* accent: underlines, kickers, arrows, hovers */
+  --terracotta: #C0563A;  /* meaning: blocked, waiting, money path, primary CTA */
+  --sage:       #7D9070;  /* meaning: live, active, healthy, done */
+  --highlight:  #FFF066;  /* behind-text mark highlight ONLY */
+
+  /* Surfaces and text */
+  --cream:       #FAF7F2;  /* warm off-white page background */
+  --surface:     #FFFFFF;  /* card surface */
+  --surface-alt: #F3F1EA;  /* footer, chips, code chips, alt surface */
+  --text:        #1F2430;  /* ink */
+  --text-muted:  #4A5160;  /* secondary ink */
+  --heading:     #1B3A5C;  /* headings are navy */
+  --border:      #D8D2C4;  /* card borders */
+
+  /* Status tinted surfaces (backgrounds only; text stays status color) */
+  --sage-bg:       #EDF2E9;
+  --terracotta-bg: #F7E8E3;
+
+  /* Shadows and radius */
+  --shadow:    0 2px 12px rgba(27, 58, 92, 0.12);
+  --shadow-lg: 0 6px 20px rgba(27, 58, 92, 0.18);
+  --radius:    10px;
+  --radius-sm: 5px;
+
+  /* Spacing scale (use these, not raw pixels) */
+  --space-xs: 6px;
+  --space-sm: 12px;
+  --space-md: 18px;
+  --space-lg: 24px;
+  --space-xl: 48px;
+  --space-2xl: 64px;
+
+  /* Type scale (body copy is never below 17px; meta labels never below 15px) */
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --text-meta:   15px;  /* kickers, labels, legends, footers */
+  --text-base:   17px;  /* body minimum */
+  --text-lead:   19px;  /* masthead purpose line */
+  --text-h3:     21px;  /* card titles */
+  --text-h2:     30px;  /* section titles */
+  --text-h1:     40px;  /* page title, one per page */
+  --line-height: 1.55;
+
+  /* Layout */
+  --max-width: 1240px;
+}
+
+/* ============================================================
+   BASE
+   ============================================================ */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--line-height);
+}
+
+/* The only legal use of #FFF066 */
+mark { background: var(--highlight); padding: 0 4px; }
+
+.wrap { max-width: var(--max-width); margin: 0 auto; padding: var(--space-xl) var(--space-lg) 72px; }
+
+section { margin-bottom: var(--space-2xl); }
+
+h2 { font-size: var(--text-h2); color: var(--heading); margin: 0 0 var(--space-lg); }
+h3 { font-size: var(--text-h3); color: var(--heading); margin: 0 0 10px; }
+
+a { color: var(--navy); font-weight: bold; }
+a:hover { color: var(--amber); }
+
+code {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  background: var(--surface-alt);
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+  word-break: break-all;
+}
+
+/* Dividers: use only where cards do not already separate content */
+hr { border: none; border-top: 1px solid var(--border); margin: var(--space-xl) 0; }
+
+/* ============================================================
+   MASTHEAD (every page gets one, with logo)
+   ============================================================ */
+
+.masthead {
+  background: var(--navy);
+  color: var(--cream);
+  padding: 10px 24px 40px;
+  border-bottom: 5px solid var(--amber);
+}
+
+.masthead-inner { max-width: var(--max-width); margin: 0 auto; }
+
+.brand-lockup { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
+.brand-logo { height: 132px; width: auto; display: block; }
+
+.masthead .kicker {
+  font-size: var(--text-meta);
+  letter-spacing: 0.12em; /* kicker law: never wider than 0.12em */
+  text-transform: uppercase;
+  color: var(--amber);
+  margin: 0 0 10px;
+  font-weight: bold;
+}
+
+.masthead h1 { margin: 0 0 10px; font-size: var(--text-h1); color: var(--cream); }
+
+.masthead .purpose { margin: 0; font-size: var(--text-lead); opacity: 0.94; max-width: 680px; }
+
+.backlink {
+  display: inline-block;
+  margin-top: 16px;
+  color: var(--cream);
+  font-size: 16px;
+  font-weight: bold;
+  text-decoration: none;
+  border: 2px solid var(--amber);
+  border-radius: 18px;
+  padding: 6px 16px;
+}
+.backlink:hover { background: var(--amber); color: var(--navy); }
+
+/* ============================================================
+   COLOR KEY LEGEND (required on any page using meaning colors)
+   ============================================================ */
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 20px;
+  margin-bottom: var(--space-xl);
+  font-size: var(--text-meta);
+  box-shadow: var(--shadow);
+}
+.legend .t { font-weight: bold; color: var(--navy); }
+.legend .key { display: inline-flex; align-items: center; gap: 7px; }
+
+.dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; flex: 0 0 14px; }
+.dot.sage       { background: var(--sage); }
+.dot.terracotta { background: var(--terracotta); }
+.dot.navy       { background: var(--navy); }
+.dot.amber      { background: var(--amber); }
+
+.card {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 6px solid var(--amber);
+  border-radius: var(--radius);
+  padding: 22px;
+  box-shadow: var(--shadow);
+  color: var(--text);
+  text-decoration: none;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: var(--navy); }
+
+/* Meaning variants: pick ONE accent per card */
+.card.c-navy       { border-top-color: var(--navy); }
+.card.c-terracotta { border-top-color: var(--terracotta); }
+.card.c-sage       { border-top-color: var(--sage); }
+
+/* Thick-border card for key principles (owner preference).
+   Use for the one or two cards that carry the page's main point. */
+.card-strong {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 3px solid var(--navy);
+  border-radius: var(--radius);
+  padding: 22px;
+  box-shadow: var(--shadow-lg);
+  color: var(--text);
+}
+.card-strong .card-title { font-size: 22px; font-weight: bold; color: var(--navy); margin: 0 0 6px; }
+.card-strong .card-sub   { font-size: 16px; color: var(--text-muted); margin: 0; }
+
+.card .card-tag {
+  font-size: 14px;
+  letter-spacing: 0.12em; /* kicker law: never wider than 0.12em */
+  text-transform: uppercase;
+  color: var(--amber);
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+.card.c-navy .card-tag       { color: var(--navy); }
+.card.c-terracotta .card-tag { color: var(--terracotta); }
+.card.c-sage .card-tag       { color: var(--sage); }
+
+.card .card-title { font-size: 22px; font-weight: bold; color: var(--navy); margin: 0 0 6px; }
+.card .card-sub   { font-size: 16px; color: var(--text-muted); margin: 0; }
+
+.card .card-label {
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-weight: bold;
+  margin: 12px 0 4px;
+}
+
+.card .open-hint { margin-top: 12px; font-size: 15px; font-weight: bold; color: var(--terracotta); }
+
+/* ============================================================
+   STATUS PILLS (always paired with the .legend color key)
+   ============================================================ */
+
+.pillrow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+.pill {
+  display: inline-block;
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  border-radius: 14px;
+  border: 2px solid currentColor;
+}
+.pill-active  { color: #5F7A55; background: var(--sage-bg); }
+.pill-ready   { color: var(--navy); background: var(--surface-alt); }
+.pill-waiting { color: var(--terracotta); background: var(--terracotta-bg); }
+.pill-handoff { color: var(--amber); background: var(--surface); }
+
+.status { margin-top: auto; padding-top: 16px; }
+
+/* Status lines: dot plus label, used inside panels */
+.statline { display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px; font-size: var(--text-base); }
+.statline .note { color: var(--text-muted); font-size: var(--text-meta); }
+
+/* ============================================================
+   PANELS (left-accent blocks for grouped status content)
+   ============================================================ */
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  box-shadow: var(--shadow);
+}
+.panel.live    { border-top: 6px solid var(--sage); }
+.panel.blocked { border-top: 6px solid var(--terracotta); }
+.panel h3 { margin: 0 0 14px; }
+
+.panels { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); }
+@media (max-width: 900px) { .panels { grid-template-columns: 1fr; } }
+
+
+/* ============================================================
+   CHIPS (compact link rows)
+   ============================================================ */
+
+.chip {
+  display: inline-block;
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: bold;
+  color: var(--navy);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 7px 16px;
+}
+.chip:hover { background: var(--navy); color: var(--cream); border-color: var(--navy); }
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+
+.btn {
+  display: inline-block;
+  font-weight: bold;
+  font-size: var(--text-base);
+  padding: 14px 28px;
+  border-radius: var(--radius-sm);
+  border: 2px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+  font-family: var(--font-body);
+}
+.btn-primary { background: var(--terracotta); color: var(--surface); border-color: var(--terracotta); }
+.btn-primary:hover { color: var(--surface); background: #A8492F; }
+.btn-secondary { background: transparent; color: var(--navy); border-color: var(--navy); }
+.btn-secondary:hover { color: var(--amber); border-color: var(--amber); }
+
+/* ============================================================
+   TABLES (data lives below charts; chart cards link here)
+   ============================================================ */
+
+table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: var(--text-meta); background: var(--surface); }
+th, td { padding: 10px 12px; border: 1px solid var(--border); text-align: left; vertical-align: top; }
+thead th { background: var(--navy); color: var(--cream); border-color: var(--navy); }
+tbody tr:nth-child(even) { background: var(--surface-alt); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+
+footer {
+  border-top: 4px solid var(--amber);
+  background: var(--surface-alt);
+  padding: var(--space-lg);
+  text-align: center;
+  font-size: var(--text-meta);
+  color: var(--text-muted);
+}
+
+/* ============================================================
+   RESPONSIVE TYPE FLOOR
+   ============================================================ */
+
+@media (max-width: 640px) {
+  .masthead { padding: 36px 18px 30px; }
+  .masthead h1 { font-size: 32px; }
+  .wrap { padding: 36px 18px 56px; }
+}
+
+/* ============================================================
+   BRIEF COMPONENTS — token-only, no new hex values.
+   Decision-card grid: THREE wide on desktop, ONE wide on mobile.
+   ============================================================ */
+
+.brief-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-md);
+}
+@media (max-width: 1000px) { .brief-cards { grid-template-columns: 1fr; } }
+
+.brief-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 6px solid var(--amber);
+  border-radius: var(--radius);
+  padding: 22px;
+  box-shadow: var(--shadow);
+}
+
+/* Accent rotation: navy (context), then terracotta, sage, navy, repeat. */
+.brief-card.accent-navy       { border-top-color: var(--navy); }
+.brief-card.accent-terracotta { border-top-color: var(--terracotta); }
+.brief-card.accent-sage       { border-top-color: var(--sage); }
+.brief-card.accent-amber      { border-top-color: var(--amber); }
+
+.brief-card-title { font-size: var(--text-h3); color: var(--heading); margin: 0 0 10px; }
+
+.brief-card-body { margin: 0 0 var(--space-md); }
+.brief-card-body p { margin: 0 0 var(--space-sm); }
+.brief-card-body p:last-child { margin-bottom: 0; }
+
+/* Radio options — clickable rows with a visible selected state */
+.brief-card-options { display: flex; flex-direction: column; gap: 8px; margin-bottom: var(--space-md); }
+.brief-card-options label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  background: var(--surface);
+}
+.brief-card-options label:hover { background: var(--surface-alt); }
+.brief-card-options label:has(input[type="radio"]:checked) {
+  background: var(--sage-bg);
+  border-color: var(--sage);
+}
+.brief-card-options input[type="radio"] {
+  margin-top: 5px;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  accent-color: var(--terracotta);
+}
+.option-label { font-weight: bold; color: var(--text); }
+.option-note {
+  display: block;
+  font-size: var(--text-meta);
+  color: var(--text-muted);
+  font-weight: normal;
+  margin-top: 2px;
+}
+
+/* The free-text box appears only when "Other" is selected */
+.other-text {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: var(--text-meta);
+  background: var(--surface);
+  display: none;
+}
+.brief-card-options:has(input[value="__other__"]:checked) .other-text { display: block; }
+
+/* Recommendation block — pinned to the bottom of the card */
+.brief-card-recommendation {
+  margin-top: auto;
+  background: var(--surface-alt);
+  border-left: 4px solid var(--navy);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: var(--text-meta);
+}
+.brief-card-recommendation strong { display: block; color: var(--navy); margin-bottom: 4px; }
+
+/* Team voices — one card per voice, three wide, never a table */
+.voice-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-md);
+}
+@media (max-width: 1000px) { .voice-cards { grid-template-columns: 1fr; } }
+
+.voice-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+}
+.voice-card-header { border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 10px; }
+.voice-name { font-size: var(--text-h3); color: var(--heading); margin: 0 0 4px; }
+.voice-lens { font-size: var(--text-meta); color: var(--text-muted); margin: 0; }
+.voice-text p { margin: 0 0 var(--space-sm); }
+.voice-text p:last-child { margin-bottom: 0; }
+
+/* Copy-answers card — full width, holds the button and the summary */
+.copy-card { max-width: 760px; }
+.copy-row { display: flex; align-items: center; gap: var(--space-md); flex-wrap: wrap; margin-top: var(--space-md); }
+.copy-status { font-size: var(--text-meta); font-weight: bold; color: var(--sage); margin: 0; }
+.answers-output {
+  display: none;
+  white-space: pre-wrap;
+  font-family: var(--font-body);
+  font-size: var(--text-meta);
+  background: var(--cream);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin-top: var(--space-md);
+}
+.answers-output.show { display: block; }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="brand-lockup">
+      <a href="https://incredagents.com" target="_blank" rel="noopener">
+      <img class="brand-logo" src="data:image/png;base64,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" alt="FreedomAIOS">
+      </a>
+    </div>
+    <p class="kicker">Team Brief · Local Decision File</p>
+    <h1>Fern &amp; Flour Bakery SEO Strategy — The Six Decisions</h1>
+    <p class="purpose">Every gate in the Fern &amp; Flour master strategy is now answered — the domain, the budget, the timeline, the launch, the content plan, and the success metric. This brief lays out each decision, the options the team weighed, and the converged verdict behind the answer you gave.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <h2>The decisions</h2>
+
+  <section class="brief-cards">
+
+    <!-- CARD 1 — Context & History. Prose only. No radio options. -->
+    <article class="brief-card accent-navy">
+      <h3 class="brief-card-title">Context &amp; History</h3>
+      <div class="brief-card-body">
+        <p>You answered all six decision questions from the spring brief on <strong>March 3–4, 2026</strong>.</p>
+        <p>The team ran a <strong>DeepSeek V4 Pro</strong> research fan-out on the domain question — a 12-criteria scoring rubric plus a live marketplace sweep — which surfaced <strong>portlandbreadjournal.example at $800</strong> as the strongest available match.</p>
+        <p>The Builder baked all six answers into the master strategy, QA verified consistency, and the document is now <strong>version 1.1</strong>. Launch is cleared, and Week 1 execution per the Appendix C checklist is active.</p>
+      </div>
+    </article>
+
+    <!-- DECISION CARD 1 -->
+    <article class="brief-card accent-terracotta">
+      <h3 class="brief-card-title">The domain: portlandbreadjournal.example at $800</h3>
+      <div class="brief-card-body">
+        <p>You directed the descriptive bread-news path. The research fan-out scored your four candidate domains below 5.0 on a 12-criteria rubric, then swept the live marketplaces. <strong>portlandbreadjournal.example</strong> — 11.2 years old, clean parked history, 14 backlinks from 12 referring domains — scored <strong>6.41</strong>, the best available match under $4,000.</p>
+        <p>Three feeder domains come at registration fee: breadbreakingnews.example, dailybreadjournal.example, and portlandbreadwire.example. The team excluded the .new variant because .new is Google's action-shortcut namespace.</p>
+        <p>Six mandatory guardrails apply: full baker attribution on every page, visible Fern &amp; Flour bakery disclosure in the header and footer, the same non-commodity 80/20 pipeline with a mechanical sign-off gate, zero customer-name posts, a separate brand-demand budget, and a Month-9 pivot trigger if no attributable catering orders land.</p>
+      </div>
+      <div class="brief-card-options">
+        <label>
+          <input type="radio" name="card1" value="Buy portlandbreadjournal.example at $800 — descriptive path with all six guardrails">
+          <span class="option-label">Buy portlandbreadjournal.example at $800 and run the descriptive path with all six guardrails<small class="option-note">Best-scoring match under $4,000 at 6.41; the three feeder domains cost registration fee only — Surfaced by Researcher</small></span>
+        </label>
+        <label>
+          <input type="radio" name="card1" value="Build on a bakery-branded Fern &amp; Flour domain instead">
+          <span class="option-label">Build on a bakery-branded Fern &amp; Flour domain instead<small class="option-note">Stronger conversion evidence; documented in the strategy as the alternative path with the team's reasoning preserved — Surfaced by Advisor</small></span>
+        </label>
+        <label>
+          <input type="radio" name="card1" value="__other__">
+          <span class="option-label">Other — I'll write my own answer</span>
+        </label>
+        <textarea class="other-text" name="card1-other" rows="2" placeholder="Write your own answer…"></textarea>
+      </div>
+      <aside class="brief-card-recommendation">
+        <strong>Team verdict (6-0): Descriptive path with guardrails</strong>
+        <span>— Your direction plus the evidence-backed best available match; the guardrails keep the property from drifting into the penalized pattern.</span>
+      </aside>
+    </article>
+
+    <!-- DECISION CARD 2 -->
+    <article class="brief-card accent-sage">
+      <h3 class="brief-card-title">Aged-domain budget: $5,000 approved</h3>
+      <div class="brief-card-body">
+        <p>You approved up to <strong>$5,000</strong> for clean aged food domains. The portlandbreadjournal.example purchase at <strong>$800</strong> is the first draw. The remaining budget stays held for candidates that pass a full backlink-history audit.</p>
+      </div>
+      <div class="brief-card-options">
+        <label>
+          <input type="radio" name="card2" value="Approve $5,000 with a backlink-history audit gate on every purchase">
+          <span class="option-label">Approve $5,000 with a backlink-history audit gate on every purchase<small class="option-note">Aged authority compresses the Google sandbox; the audit requirement keeps spam baggage out — Surfaced by Advisor</small></span>
+        </label>
+        <label>
+          <input type="radio" name="card2" value="Skip aged domains and register fresh domains only">
+          <span class="option-label">Skip aged domains and register fresh domains only<small class="option-note">The cheapest path, but a new domain waits out the full sandbox period with no borrowed authority — Surfaced by Kaizen 2</small></span>
+        </label>
+        <label>
+          <input type="radio" name="card2" value="__other__">
+          <span class="option-label">Other — I'll write my own answer</span>
+        </label>
+        <textarea class="other-text" name="card2-other" rows="2" placeholder="Write your own answer…"></textarea>
+      </div>
+      <aside class="brief-card-recommendation">
+        <strong>Team verdict (6-0): Budget approved with audit gate</strong>
+        <span>— Aged authority compresses the sandbox; the audit requirement keeps spam baggage out.</span>
+      </aside>
+    </article>
+
+    <!-- DECISION CARD 3 -->
+    <article class="brief-card accent-navy">
+      <h3 class="brief-card-title">Sale timeline: no sale inside 24 months</h3>
+      <div class="brief-card-body">
+        <p>You confirmed no bakery sale or franchise deal is targeted inside <strong>24 months</strong>. Sequencing priority therefore goes to the long-term new-domain authority build instead of rapid sanitization-for-sale documentation.</p>
+      </div>
+      <div class="brief-card-options">
+        <label>
+          <input type="radio" name="card3" value="No sale inside 24 months — build long-term authority">
+          <span class="option-label">No sale inside 24 months — build long-term authority<small class="option-note">The new domain's authority compounds on a 12-to-15-month curve with no artificial deadline — Surfaced by Advisor</small></span>
+        </label>
+        <label>
+          <input type="radio" name="card3" value="Target a sale or franchise deal sooner">
+          <span class="option-label">Target a sale or franchise deal sooner<small class="option-note">Sequencing would flip to rapid sanitization-for-sale documentation first — Surfaced by Kaizen 2</small></span>
+        </label>
+        <label>
+          <input type="radio" name="card3" value="__other__">
+          <span class="option-label">Other — I'll write my own answer</span>
+        </label>
+        <textarea class="other-text" name="card3-other" rows="2" placeholder="Write your own answer…"></textarea>
+      </div>
+      <aside class="brief-card-recommendation">
+        <strong>Team verdict (6-0): Long-horizon build</strong>
+        <span>— The new domain's authority compounds on a 12-to-15-month curve with no artificial deadline.</span>
+      </aside>
+    </article>
+
+    <!-- DECISION CARD 4 -->
+    <article class="brief-card accent-terracotta">
+      <h3 class="brief-card-title">Launch gate: floor and runway confirmed</h3>
+      <div class="brief-card-body">
+        <p>You confirmed the interim order floor and the <strong>12-month financial runway</strong>. This was the hardest gate in the plan — with it answered, the strategy may launch. Week 1 execution per the Appendix C checklist is active.</p>
+      </div>
+      <div class="brief-card-options">
+        <label>
+          <input type="radio" name="card4" value="Confirm the floor and runway — launch now">
+          <span class="option-label">Confirm the floor and runway — launch now<small class="option-note">The survival constraints the advisors demanded are confirmed in place — Surfaced by Kaizen 1</small></span>
+        </label>
+        <label>
+          <input type="radio" name="card4" value="Hold the launch until more runway is banked">
+          <span class="option-label">Hold the launch until more runway is banked<small class="option-note">Adds a safety margin but delays every compounding month of authority — Surfaced by Kaizen 2</small></span>
+        </label>
+        <label>
+          <input type="radio" name="card4" value="__other__">
+          <span class="option-label">Other — I'll write my own answer</span>
+        </label>
+        <textarea class="other-text" name="card4-other" rows="2" placeholder="Write your own answer…"></textarea>
+      </div>
+      <aside class="brief-card-recommendation">
+        <strong>Team verdict (6-0): Launch cleared</strong>
+        <span>— The survival constraints the advisors demanded are confirmed in place.</span>
+      </aside>
+    </article>
+
+    <!-- DECISION CARD 5 -->
+    <article class="brief-card accent-sage">
+      <h3 class="brief-card-title">Content: text-first, Rosa off camera</h3>
+      <div class="brief-card-body">
+        <p>Rosa stays off camera. The pipeline is text-first, and video is optional B-roll only. E-E-A-T is carried by the byline-to-bio-page architecture with Baker schema, credential images, original non-video media, <strong>140-plus Google reviews</strong>, and brand signals. Rosa's <strong>four-hour-per-week</strong> minimum for voice notes and sign-off stands, with the mechanical gate.</p>
+      </div>
+      <div class="brief-card-options">
+        <label>
+          <input type="radio" name="card5" value="Text-first pipeline with Rosa off camera">
+          <span class="option-label">Text-first pipeline with Rosa off camera<small class="option-note">The bio-page architecture carries the author entity without video — Surfaced by Builder</small></span>
+        </label>
+        <label>
+          <input type="radio" name="card5" value="Require on-camera video from Rosa">
+          <span class="option-label">Require on-camera video from Rosa<small class="option-note">The strongest E-E-A-T signal, but it breaks Rosa's stated constraint — Surfaced by Researcher</small></span>
+        </label>
+        <label>
+          <input type="radio" name="card5" value="__other__">
+          <span class="option-label">Other — I'll write my own answer</span>
+        </label>
+        <textarea class="other-text" name="card5-other" rows="2" placeholder="Write your own answer…"></textarea>
+      </div>
+      <aside class="brief-card-recommendation">
+        <strong>Team verdict (6-0): Text-first with compensating signals</strong>
+        <span>— Matches Rosa's constraint; the bio-page architecture carries the author entity without video.</span>
+      </aside>
+    </article>
+
+    <!-- DECISION CARD 6 -->
+    <article class="brief-card accent-navy">
+      <h3 class="brief-card-title">Success metric: catering orders from owned channels</h3>
+      <div class="brief-card-body">
+        <p>The primary metric is <strong>catering orders per month</strong> attributable to the bakery's own website and organic efforts — not delivery apps, not vendors, not raw leads. The measurement dashboard tracks catering orders by source with owned-channel attribution as the headline number. Qualified leads per month is demoted to an operational leading indicator.</p>
+      </div>
+      <div class="brief-card-options">
+        <label>
+          <input type="radio" name="card6" value="Catering orders per month from owned channels as the headline number">
+          <span class="option-label">Catering orders per month from owned channels as the headline number<small class="option-note">The number that actually pays for the strategy — Surfaced by Advisor</small></span>
+        </label>
+        <label>
+          <input type="radio" name="card6" value="Qualified leads per month as the headline number">
+          <span class="option-label">Qualified leads per month as the headline number<small class="option-note">Easier to hit, but it is a leading indicator and can look healthy while revenue stays flat — Surfaced by Linter</small></span>
+        </label>
+        <label>
+          <input type="radio" name="card6" value="__other__">
+          <span class="option-label">Other — I'll write my own answer</span>
+        </label>
+        <textarea class="other-text" name="card6-other" rows="2" placeholder="Write your own answer…"></textarea>
+      </div>
+      <aside class="brief-card-recommendation">
+        <strong>Team verdict (6-0): Catering orders, owned channels</strong>
+        <span>— This is the number that actually pays for the strategy and proves the model.</span>
+      </aside>
+    </article>
+
+  </section>
+
+  <h2>Team voices</h2>
+
+  <section>
+    <div class="voice-cards">
+
+      <article class="voice-card">
+        <header class="voice-card-header">
+          <h4 class="voice-name">Researcher</h4>
+          <p class="voice-lens">Pattern-recognition lens · Model: DeepSeek V4 Pro</p>
+        </header>
+        <div class="voice-text">
+          <p>The domain rubric and marketplace sweep gave the user a defensible instrument instead of a guess: her four candidates all scored below 5.0, and portlandbreadjournal.example at $800 outscored them all with 11.2 years of clean age. The strategic evidence still favors bakery-branded for conversion, and that reasoning is preserved in the document as the alternative path.</p>
+        </div>
+      </article>
+
+      <article class="voice-card">
+        <header class="voice-card-header">
+          <h4 class="voice-name">Advisor</h4>
+          <p class="voice-lens">Synthesis lens · Model: Kimi K3</p>
+        </header>
+        <div class="voice-text">
+          <p>The six answers close every open gate the plan had. The descriptive domain path works if and only if the six guardrails are enforced mechanically — baker attribution, bakery disclosure, the same 80/20 pipeline, zero customer-name posts, separate brand budget, and the Month-9 catering-orders pivot trigger. With those in place the plan is executable and honest about its risks.</p>
+        </div>
+      </article>
+
+      <article class="voice-card">
+        <header class="voice-card-header">
+          <h4 class="voice-name">Kaizen 1</h4>
+          <p class="voice-lens">Consolidation lens · Model: DeepSeek V4 Pro</p>
+        </header>
+        <div class="voice-text">
+          <p>The decision set is internally consistent: launch cleared, metric defined as catering orders from owned channels, budget approved with an audit gate. The one-week checklist can start immediately. Watch the Month-9 trigger discipline — it is the kill mechanism that prevents drift on the descriptive path.</p>
+        </div>
+      </article>
+
+      <article class="voice-card">
+        <header class="voice-card-header">
+          <h4 class="voice-name">Kaizen 2</h4>
+          <p class="voice-lens">Risk lens · Model: GLM 5.2</p>
+        </header>
+        <div class="voice-text">
+          <p>PASS. All ten earlier edits were verified applied with cross-reference integrity, and the v1.1 revision holds together. The two residual risks remain timeline uncertainty and the descriptive path's conversion evidence being thinner than the branded path — both are carried with explicit triggers rather than ignored.</p>
+        </div>
+      </article>
+
+      <article class="voice-card">
+        <header class="voice-card-header">
+          <h4 class="voice-name">Linter</h4>
+          <p class="voice-lens">Correctness lens · Model: ThinkingCap Qwen3.6 27B</p>
+        </header>
+        <div class="voice-text">
+          <p>The v1.1 document complies with the report standard: summary layer standalone, detail layer complete, case studies fully dated and sourced, decision boxes all closed with answers recorded. The two stale-artifact flags from QA (v1.0 footer, Appendix B label) were corrected and verified.</p>
+        </div>
+      </article>
+
+      <article class="voice-card">
+        <header class="voice-card-header">
+          <h4 class="voice-name">Builder</h4>
+          <p class="voice-lens">Implementation lens · Model: Kimi K3</p>
+        </header>
+        <div class="voice-text">
+          <p>Master strategy v1.1 is final at staging/08-master-strategy.md: all six decisions baked in, version stamp corrected, decision index closed. Week 1 is executable now: acquire portlandbreadjournal.example, run the fernandflour.example pre-flight audit, assign the five team roles, provision the tool stack. Nothing has been executed against the live site yet — execution begins on the user's word.</p>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <h2>Your answers</h2>
+
+  <section>
+    <article class="brief-card accent-amber copy-card">
+      <h3 class="brief-card-title">Copy my answers</h3>
+      <div class="brief-card-body">
+        <p>Pick one option on every decision card above — or choose <strong>Other</strong> and write your own answer. Then press the button. Your choices are copied as plain text, ready to paste back into the chat. Nothing leaves this page; there is no server and nothing is uploaded.</p>
+      </div>
+      <div class="copy-row">
+        <button type="button" class="btn btn-primary" id="copy-answers-btn">Copy my answers</button>
+        <p class="copy-status" id="copy-status" role="status"></p>
+      </div>
+      <div class="answers-output" id="answers-output"></div>
+    </article>
+  </section>
+
+</main>
+
+<footer>
+  FreedomAIOS · Team brief · Local decision file — answers are copied to your clipboard, never uploaded.<br>
+  Built by <a href="https://incredagents.com">IncredAgents</a> · <a href="https://incredagents.com">https://incredagents.com</a>
+</footer>
+
+<script>
+(function () {
+  var btn = document.getElementById('copy-answers-btn');
+  var status = document.getElementById('copy-status');
+  var output = document.getElementById('answers-output');
+
+  function collectAnswers() {
+    var title = document.querySelector('.masthead h1').textContent.trim();
+    var lines = ['My answers — ' + title, ''];
+    var cards = document.querySelectorAll('.brief-cards .brief-card');
+    var q = 0;
+    cards.forEach(function (card) {
+      var checked = card.querySelector('input[type="radio"]:checked');
+      if (!checked) { return; }
+      q += 1;
+      var question = card.querySelector('.brief-card-title').textContent.trim();
+      var answer;
+      if (checked.value === '__other__') {
+        var ta = card.querySelector('.other-text');
+        var own = ta ? ta.value.trim() : '';
+        answer = own ? ('Other — ' + own) : 'Other — (no written answer yet)';
+      } else {
+        answer = checked.value;
+      }
+      lines.push('Q' + q + ' — ' + question);
+      lines.push('Answer: ' + answer);
+      lines.push('');
+    });
+    if (q === 0) {
+      lines.push('(No options selected yet.)');
+    }
+    return lines.join('\n');
+  }
+
+  function copyText(text, done) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { fallback(); });
+    } else {
+      fallback();
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      done(ok);
+    }
+  }
+
+  btn.addEventListener('click', function () {
+    var text = collectAnswers();
+    output.textContent = text;
+    output.classList.add('show');
+    copyText(text, function (ok) {
+      status.textContent = ok
+        ? 'Copied — paste it back into the chat.'
+        : 'Clipboard was blocked by the browser. The answers are shown below — select and copy them manually.';
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
